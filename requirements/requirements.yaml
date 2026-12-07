@@ -1,0 +1,126 @@
+# Exigences du système sous test : API de réservation de salles.
+# Chaque exigence a un ID stable, utilisé pour la traçabilité
+# (exigence -> cas de test -> script -> résultat).
+# `bug` indique le bug injectable (SUT_BUGS) censé être détecté par cette exigence.
+requirements:
+  - id: REQ-001
+    title: Création d'un utilisateur
+    description: POST /users avec name, email et role (user par défaut) crée un utilisateur.
+    acceptance: Réponse 201 avec id, name, email et role.
+    priority: high
+  - id: REQ-002
+    title: Validation de l'email
+    description: Un email mal formé est refusé.
+    acceptance: POST /users avec "abc" ou "a@b" renvoie 422.
+    priority: high
+    bug: email_validation
+  - id: REQ-003
+    title: Unicité de l'email
+    description: Deux utilisateurs ne peuvent pas avoir le même email (insensible à la casse).
+    acceptance: Second POST /users avec le même email renvoie 409.
+    priority: medium
+  - id: REQ-004
+    title: Nom d'utilisateur obligatoire
+    description: Le nom ne peut pas être vide.
+    acceptance: POST /users avec name vide renvoie 422.
+    priority: medium
+  - id: REQ-005
+    title: Consultation d'un utilisateur
+    description: GET /users/{id} renvoie l'utilisateur, ou 404 s'il n'existe pas.
+    acceptance: 200 si existant, 404 sinon.
+    priority: medium
+  - id: REQ-006
+    title: Authentification requise
+    description: Créer une salle ou une réservation exige l'en-tête X-User-Id d'un utilisateur existant.
+    acceptance: Sans en-tête ou avec un id inconnu, la réponse est 401.
+    priority: high
+  - id: REQ-007
+    title: Création de salle réservée aux admins
+    description: Seul un utilisateur de rôle admin peut créer une salle.
+    acceptance: Un utilisateur simple reçoit 403, un admin reçoit 201.
+    priority: high
+  - id: REQ-008
+    title: Validation de la capacité d'une salle
+    description: La capacité d'une salle est un entier compris entre 1 et 500.
+    acceptance: capacity 0, -1 ou 501 renvoie 422 ; 1 et 500 sont acceptés.
+    priority: medium
+  - id: REQ-009
+    title: Unicité du nom de salle
+    description: Deux salles ne peuvent pas avoir le même nom (insensible à la casse).
+    acceptance: Second POST /rooms avec le même nom renvoie 409.
+    priority: low
+  - id: REQ-010
+    title: Liste et consultation des salles
+    description: GET /rooms liste les salles ; GET /rooms/{id} renvoie une salle ou 404.
+    acceptance: 200 avec les salles créées ; 404 pour un id inconnu.
+    priority: medium
+  - id: REQ-011
+    title: Création d'une réservation
+    description: Un utilisateur authentifié réserve une salle existante sur un créneau valide.
+    acceptance: 201 avec id, room_id, user_id, start, end et attendees.
+    priority: high
+  - id: REQ-012
+    title: Salle inexistante
+    description: Réserver une salle qui n'existe pas est impossible.
+    acceptance: POST /bookings avec un room_id inconnu renvoie 404.
+    priority: medium
+  - id: REQ-013
+    title: Cohérence des dates
+    description: La fin doit être strictement postérieure au début.
+    acceptance: end <= start renvoie 422.
+    priority: high
+  - id: REQ-014
+    title: Durée maximale
+    description: Une réservation dure au maximum 4 heures.
+    acceptance: 4 h exactement est accepté (201) ; 4 h 01 renvoie 422.
+    priority: high
+    bug: max_duration
+  - id: REQ-015
+    title: Pas de réservation dans le passé
+    description: Le début d'une réservation ne peut pas être dans le passé.
+    acceptance: start passé renvoie 422.
+    priority: medium
+  - id: REQ-016
+    title: Pas de chevauchement
+    description: Deux réservations d'une même salle ne peuvent pas se chevaucher.
+    acceptance: Un créneau qui empiète sur une réservation existante renvoie 409.
+    priority: high
+  - id: REQ-017
+    title: Créneaux adjacents autorisés
+    description: Une réservation qui commence exactement quand une autre se termine est autorisée.
+    acceptance: 201 pour un créneau contigu (fin = début suivant).
+    priority: high
+    bug: overlap_boundary
+  - id: REQ-018
+    title: Salles indépendantes
+    description: Le même créneau peut être réservé dans deux salles différentes.
+    acceptance: Deux réservations simultanées dans deux salles renvoient 201.
+    priority: medium
+  - id: REQ-019
+    title: Respect de la capacité
+    description: Le nombre de participants ne peut pas dépasser la capacité de la salle.
+    acceptance: attendees > capacity renvoie 422 ; attendees = capacity est accepté.
+    priority: high
+    bug: capacity
+  - id: REQ-020
+    title: Quota par utilisateur
+    description: Un utilisateur a au maximum 3 réservations actives.
+    acceptance: La 4e réservation d'un même utilisateur renvoie 409.
+    priority: medium
+    bug: quota
+  - id: REQ-021
+    title: Annulation par le propriétaire ou un admin
+    description: DELETE /bookings/{id} est autorisé pour le propriétaire et pour un admin.
+    acceptance: 204 ; la réservation n'est ensuite plus consultable (404).
+    priority: high
+  - id: REQ-022
+    title: Annulation interdite aux autres utilisateurs
+    description: Un utilisateur non propriétaire et non admin ne peut pas annuler une réservation.
+    acceptance: 403 et la réservation existe toujours.
+    priority: high
+    bug: delete_authz
+  - id: REQ-023
+    title: Filtrage des réservations par salle
+    description: GET /bookings?room_id=X ne renvoie que les réservations de la salle X.
+    acceptance: 200 avec uniquement les réservations de cette salle.
+    priority: low

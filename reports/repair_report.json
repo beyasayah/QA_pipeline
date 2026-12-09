@@ -1,0 +1,213 @@
+[
+  {
+    "req_id": "REQ-001",
+    "tests": 2,
+    "pass_before": 2,
+    "rounds": [],
+    "pass_after": 2,
+    "still_failing": []
+  },
+  {
+    "req_id": "REQ-002",
+    "tests": 3,
+    "pass_before": 3,
+    "rounds": [],
+    "pass_after": 3,
+    "still_failing": []
+  },
+  {
+    "req_id": "REQ-003",
+    "tests": 3,
+    "pass_before": 3,
+    "rounds": [],
+    "pass_after": 3,
+    "still_failing": []
+  },
+  {
+    "req_id": "REQ-004",
+    "tests": 4,
+    "pass_before": 4,
+    "rounds": [],
+    "pass_after": 4,
+    "still_failing": []
+  },
+  {
+    "req_id": "REQ-005",
+    "tests": 2,
+    "pass_before": 2,
+    "rounds": [],
+    "pass_after": 2,
+    "still_failing": []
+  },
+  {
+    "req_id": "REQ-006",
+    "tests": 3,
+    "pass_before": 3,
+    "rounds": [],
+    "pass_after": 3,
+    "still_failing": []
+  },
+  {
+    "req_id": "REQ-007",
+    "tests": 2,
+    "pass_before": 2,
+    "rounds": [],
+    "pass_after": 2,
+    "still_failing": []
+  },
+  {
+    "req_id": "REQ-008",
+    "tests": 4,
+    "pass_before": 4,
+    "rounds": [],
+    "pass_after": 4,
+    "still_failing": []
+  },
+  {
+    "req_id": "REQ-009",
+    "tests": 3,
+    "pass_before": 3,
+    "rounds": [],
+    "pass_after": 3,
+    "still_failing": []
+  },
+  {
+    "req_id": "REQ-010",
+    "tests": 3,
+    "pass_before": 3,
+    "rounds": [],
+    "pass_after": 3,
+    "still_failing": []
+  },
+  {
+    "req_id": "REQ-011",
+    "tests": 3,
+    "pass_before": 3,
+    "rounds": [],
+    "pass_after": 3,
+    "still_failing": []
+  },
+  {
+    "req_id": "REQ-012",
+    "tests": 2,
+    "pass_before": 2,
+    "rounds": [],
+    "pass_after": 2,
+    "still_failing": []
+  },
+  {
+    "req_id": "REQ-013",
+    "tests": 3,
+    "pass_before": 3,
+    "rounds": [],
+    "pass_after": 3,
+    "still_failing": []
+  },
+  {
+    "req_id": "REQ-014",
+    "tests": 2,
+    "pass_before": 2,
+    "rounds": [],
+    "pass_after": 2,
+    "still_failing": []
+  },
+  {
+    "req_id": "REQ-015",
+    "tests": 2,
+    "pass_before": 2,
+    "rounds": [],
+    "pass_after": 2,
+    "still_failing": []
+  },
+  {
+    "req_id": "REQ-016",
+    "tests": 3,
+    "pass_before": 3,
+    "rounds": [],
+    "pass_after": 3,
+    "still_failing": []
+  },
+  {
+    "req_id": "REQ-017",
+    "tests": 3,
+    "pass_before": 3,
+    "rounds": [],
+    "pass_after": 3,
+    "still_failing": []
+  },
+  {
+    "req_id": "REQ-018",
+    "tests": 2,
+    "pass_before": 2,
+    "rounds": [],
+    "pass_after": 2,
+    "still_failing": []
+  },
+  {
+    "req_id": "REQ-019",
+    "tests": 2,
+    "pass_before": 2,
+    "rounds": [],
+    "pass_after": 2,
+    "still_failing": []
+  },
+  {
+    "req_id": "REQ-020",
+    "tests": 3,
+    "pass_before": 0,
+    "rounds": [
+      {
+        "round": 1,
+        "failing": [
+          "test_req020_tc052_creation_de_la_3e_reservation_autorisee",
+          "test_req020_tc053_refus_de_la_4e_reservation",
+          "test_req020_tc054_quota_independant_par_utilisateur"
+        ],
+        "diagnostics": [
+          {
+            "test": "test_req020_tc052_creation_de_la_3e_reservation_autorisee",
+            "verdict": "script",
+            "explication": "Le test crée un administrateur avec make_user, ce qui entre en conflit avec l'administrateur déjà présent dans le système (email déjà utilisé)."
+          },
+          {
+            "test": "test_req020_tc053_refus_de_la_4e_reservation",
+            "verdict": "script",
+            "explication": "Même problème que le test précédent : création d'un admin via make_user provoque un conflit d'email."
+          },
+          {
+            "test": "test_req020_tc054_quota_independant_par_utilisateur",
+            "verdict": "script",
+            "explication": "Le test crée un admin avec make_user, entraînant un conflit d'email déjà existant."
+          }
+        ],
+        "failing_after": []
+      }
+    ],
+    "pass_after": 3,
+    "still_failing": []
+  },
+  {
+    "req_id": "REQ-021",
+    "tests": 3,
+    "pass_before": 3,
+    "rounds": [],
+    "pass_after": 3,
+    "still_failing": []
+  },
+  {
+    "req_id": "REQ-022",
+    "tests": 3,
+    "pass_before": 3,
+    "rounds": [],
+    "pass_after": 3,
+    "still_failing": []
+  },
+  {
+    "req_id": "REQ-023",
+    "tests": 2,
+    "pass_before": 2,
+    "rounds": [],
+    "pass_after": 2,
+    "still_failing": []
+  }
+]

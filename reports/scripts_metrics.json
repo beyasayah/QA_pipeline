@@ -1,0 +1,23 @@
+{
+  "model": [
+    "groq:openai/gpt-oss-120b",
+    "groq:openai/gpt-oss-20b",
+    "groq:qwen/qwen3.8-27b"
+  ],
+  "scripts": 23,
+  "executable_first_try": 23,
+  "executable_final": 23,
+  "rate_first_try": 1.0,
+  "rate_final": 1.0,
+  "scripts_expected": 23,
+  "repair_model": "groq:openai/gpt-oss-120b",
+  "tests_total": 62,
+  "tests_pass_before_repair": 59,
+  "tests_pass_after_repair": 62,
+  "tests_still_failing": 0,
+  "failures_script": 0,
+  "failures_testcase": 0,
+  "failures_unknown": 0,
+  "repair_rounds": 1,
+  "repairs_rejected": 0
+}

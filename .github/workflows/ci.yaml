@@ -1,0 +1,37 @@
+name: ci
+on: [push, pull_request, workflow_dispatch]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+
+      - name: Tests sur l'application saine
+        run: |
+          mkdir -p reports
+          python -m pytest tests/generated -q --junitxml=reports/junit.xml --cov=sut --cov-report=term
+
+      - name: Détection des bugs injectés
+        run: |
+          for b in email_validation overlap_boundary max_duration quota delete_authz capacity; do
+            if SUT_BUGS=$b python -m pytest tests/generated -q -p no:cacheprovider > /dev/null 2>&1; then
+              echo "$b : NON détecté"
+            else
+              echo "$b : détecté"
+            fi
+          done
+
+      - name: Mutation testing
+        run: python scripts/run_mutation.py
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reports
+          path: reports/

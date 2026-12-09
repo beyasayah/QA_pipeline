@@ -10,8 +10,8 @@ requirements:
     priority: high
   - id: REQ-002
     title: Validation de l'email
-    description: Un email mal formé est refusé.
-    acceptance: POST /users avec "abc" ou "a@b" renvoie 422.
+    description: 'Un email mal formé est refusé. Format valide : texte@domaine.extension, sans limite de longueur.'
+    acceptance: 'POST /users avec "abc" ou "a@b" renvoie 422 ; "a@b.c" est accepté (201).'
     priority: high
     bug: email_validation
   - id: REQ-003
@@ -21,8 +21,8 @@ requirements:
     priority: medium
   - id: REQ-004
     title: Nom d'utilisateur obligatoire
-    description: Le nom ne peut pas être vide.
-    acceptance: POST /users avec name vide renvoie 422.
+    description: Le nom est obligatoire et fait de 1 à 100 caractères.
+    acceptance: 'POST /users avec name vide ou de 101 caractères renvoie 422 ; 1 et 100 caractères sont acceptés.'
     priority: medium
   - id: REQ-005
     title: Consultation d'un utilisateur
@@ -31,7 +31,9 @@ requirements:
     priority: medium
   - id: REQ-006
     title: Authentification requise
-    description: Créer une salle ou une réservation exige l'en-tête X-User-Id d'un utilisateur existant.
+    description: >-
+      Créer une salle, créer une réservation ou annuler une réservation exige l'en-tête X-User-Id
+      d'un utilisateur existant. Les autres routes (POST /users, toutes les routes GET) sont publiques.
     acceptance: Sans en-tête ou avec un id inconnu, la réponse est 401.
     priority: high
   - id: REQ-007
@@ -104,7 +106,7 @@ requirements:
     bug: capacity
   - id: REQ-020
     title: Quota par utilisateur
-    description: Un utilisateur a au maximum 3 réservations actives.
+    description: Un utilisateur a au maximum 3 réservations non annulées, toutes salles confondues.
     acceptance: La 4e réservation d'un même utilisateur renvoie 409.
     priority: medium
     bug: quota
@@ -122,5 +124,5 @@ requirements:
   - id: REQ-023
     title: Filtrage des réservations par salle
     description: GET /bookings?room_id=X ne renvoie que les réservations de la salle X.
-    acceptance: 200 avec uniquement les réservations de cette salle.
+    acceptance: 200 avec uniquement les réservations de cette salle ; liste vide pour une salle inconnue.
     priority: low

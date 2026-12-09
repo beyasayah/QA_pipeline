@@ -2,1523 +2,876 @@
   {
     "id": "TC-001",
     "req_id": "REQ-001",
-    "title": "Health endpoint returns successful response",
+    "title": "Création d'un utilisateur avec rôle par défaut",
     "type": "nominal",
     "preconditions": [],
     "steps": [
-      "GET /health"
+      "POST /users avec le corps {\"name\": \"Alice\", \"email\": \"alice@example.com\"}"
     ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
+    "expected": "201, id, name = Alice, email = alice@example.com, role = user"
   },
   {
     "id": "TC-002",
     "req_id": "REQ-001",
-    "title": "Health endpoint returns successful response with custom message",
-    "type": "limite",
+    "title": "Création d'un utilisateur avec rôle admin",
+    "type": "nominal",
     "preconditions": [],
     "steps": [
-      "GET /health"
+      "POST /users avec le corps {\"name\": \"Zoé\", \"email\": \"zoe@example.com\", \"role\": \"admin\"}"
     ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
+    "expected": "201, id, name = Zoé, email = zoe@example.com, role = admin"
   },
   {
     "id": "TC-003",
-    "req_id": "REQ-001",
-    "title": "Health endpoint returns 401 Unauthorized without X-User-Id",
-    "type": "negatif",
+    "req_id": "REQ-002",
+    "title": "Création d'utilisateur avec email valide",
+    "type": "nominal",
     "preconditions": [],
     "steps": [
-      "GET /health"
+      "POST /users avec corps {\"name\": \"Alice\", \"email\": \"a@b.c\"}"
     ],
-    "expected": "401 Unauthorized, {\"detail\":[{\"loc\":[\"header\",\"X-User-Id\"],\"msg\":\"Missing required header parameter\",\"type\":\"value_error.missing\"}]}"
+    "expected": "201, id, name, email, role"
   },
   {
     "id": "TC-004",
-    "req_id": "REQ-001",
-    "title": "List users returns successful response",
-    "type": "nominal",
+    "req_id": "REQ-002",
+    "title": "Création d'utilisateur avec email sans extension",
+    "type": "negatif",
     "preconditions": [],
     "steps": [
-      "GET /users"
+      "POST /users avec corps {\"name\": \"Bob\", \"email\": \"a@b\"}"
     ],
-    "expected": "200 OK, [\"users\"]"
+    "expected": "422"
   },
   {
     "id": "TC-005",
-    "req_id": "REQ-001",
-    "title": "Create user returns 422 Unprocessable Entity with invalid email",
+    "req_id": "REQ-002",
+    "title": "Création d'utilisateur avec email sans @",
     "type": "negatif",
     "preconditions": [],
     "steps": [
-      "POST /users",
-      "Content-Type: application/json",
-      "{\"name\":\"John Doe\",\"email\":\"invalidemail\",\"role\":\"user\"}"
+      "POST /users avec corps {\"name\": \"Charlie\", \"email\": \"abc\"}"
     ],
-    "expected": "422 Unprocessable Entity, {\"detail\":[{\"loc\":[\"body\",\"email\"],\"msg\":\"value is not a valid email address\",\"type\":\"value_error.email\"}]}"
+    "expected": "422"
   },
   {
     "id": "TC-006",
-    "req_id": "REQ-001",
-    "title": "Create user returns 201 Created with valid user",
+    "req_id": "REQ-003",
+    "title": "Création d'un utilisateur avec un email valide",
     "type": "nominal",
     "preconditions": [],
     "steps": [
-      "POST /users",
-      "Content-Type: application/json",
-      "{\"name\":\"John Doe\",\"email\":\"johndoe@example.com\",\"role\":\"user\"}"
+      "POST /users avec le corps {\"name\": \"Alice\", \"email\": \"alice@example.com\"}"
     ],
-    "expected": "201 Created, {\"id\":1,\"name\":\"John Doe\",\"email\":\"johndoe@example.com\",\"role\":\"user\"}"
+    "expected": "201, id, name = Alice, email = alice@example.com, role = user"
   },
   {
     "id": "TC-007",
-    "req_id": "REQ-002",
-    "title": "Health endpoint returns 200 OK",
-    "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
+    "req_id": "REQ-003",
+    "title": "Création d'un utilisateur avec un email déjà existant",
+    "type": "negatif",
+    "preconditions": [
+      "utilisateur Alice créé avec l'email alice@example.com"
     ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
+    "steps": [
+      "POST /users avec le corps {\"name\": \"Bob\", \"email\": \"alice@example.com\"}"
+    ],
+    "expected": "409"
   },
   {
     "id": "TC-008",
-    "req_id": "REQ-002",
-    "title": "Health endpoint returns 200 OK with custom message",
-    "type": "limite",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
+    "req_id": "REQ-003",
+    "title": "Création d'un utilisateur avec un email existant mais en casse différente",
+    "type": "negatif",
+    "preconditions": [
+      "utilisateur Alice créé avec l'email alice@example.com"
     ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
+    "steps": [
+      "POST /users avec le corps {\"name\": \"Bob\", \"email\": \"ALICE@EXAMPLE.COM\"}"
+    ],
+    "expected": "409"
   },
   {
     "id": "TC-009",
-    "req_id": "REQ-002",
-    "title": "Health endpoint returns 200 OK with custom message",
-    "type": "negatif",
+    "req_id": "REQ-004",
+    "title": "Création d'utilisateur avec nom de 1 caractère",
+    "type": "limite",
     "preconditions": [],
     "steps": [
-      "GET /health"
+      "POST /users avec corps {\"name\": \"A\", \"email\": \"a@b.c\"}"
     ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
+    "expected": "201, id, name = \"A\", email = \"a@b.c\""
   },
   {
     "id": "TC-010",
-    "req_id": "REQ-002",
-    "title": "List users returns 200 OK with empty list",
-    "type": "nominal",
+    "req_id": "REQ-004",
+    "title": "Création d'utilisateur avec nom de 100 caractères",
+    "type": "limite",
     "preconditions": [],
     "steps": [
-      "GET /users"
+      "POST /users avec corps {\"name\": \"A\" répété 100 fois, \"email\": \"b@b.c\"}"
     ],
-    "expected": "200 OK, []"
+    "expected": "201, id, name = \"A\" répété 100 fois, email = \"b@b.c\""
   },
   {
     "id": "TC-011",
-    "req_id": "REQ-002",
-    "title": "List users returns 200 OK with multiple users",
-    "type": "limite",
+    "req_id": "REQ-004",
+    "title": "Création d'utilisateur avec nom vide",
+    "type": "negatif",
     "preconditions": [],
     "steps": [
-      "GET /users"
+      "POST /users avec corps {\"name\": \"\", \"email\": \"c@b.c\"}"
     ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
+    "expected": "422"
   },
   {
     "id": "TC-012",
-    "req_id": "REQ-002",
-    "title": "List users returns 200 OK with multiple users",
+    "req_id": "REQ-004",
+    "title": "Création d'utilisateur avec nom de 101 caractères",
     "type": "negatif",
     "preconditions": [],
     "steps": [
-      "GET /users"
+      "POST /users avec corps {\"name\": \"A\" répété 101 fois, \"email\": \"d@b.c\"}"
     ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
+    "expected": "422"
   },
   {
     "id": "TC-013",
-    "req_id": "REQ-003",
-    "title": "Health endpoint returns 200 OK",
+    "req_id": "REQ-005",
+    "title": "Consultation d'un utilisateur existant",
     "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
+    "preconditions": [
+      "utilisateur Alice"
     ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
+    "steps": [
+      "GET /users/{alice.id}"
+    ],
+    "expected": "200, id = {alice.id}, name = Alice, email = alice@example.com, role = user"
   },
   {
     "id": "TC-014",
-    "req_id": "REQ-003",
-    "title": "Health endpoint returns 200 OK with custom message",
-    "type": "limite",
+    "req_id": "REQ-005",
+    "title": "Consultation d'un utilisateur inconnu",
+    "type": "negatif",
     "preconditions": [],
     "steps": [
-      "GET /health"
+      "GET /users/9999"
     ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
+    "expected": "404"
   },
   {
     "id": "TC-015",
-    "req_id": "REQ-003",
-    "title": "Health endpoint returns 200 OK with custom message",
+    "req_id": "REQ-006",
+    "title": "Création de salle sans en-tête d'authentification",
     "type": "negatif",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
+    "preconditions": [
+      "admin Zoé"
     ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
+    "steps": [
+      "POST /rooms, corps {\"name\": \"Salle Test\", \"capacity\": 10}"
+    ],
+    "expected": "401"
   },
   {
     "id": "TC-016",
-    "req_id": "REQ-003",
-    "title": "List users returns 200 OK with empty list",
-    "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
+    "req_id": "REQ-006",
+    "title": "Création de salle avec identifiant inconnu",
+    "type": "negatif",
+    "preconditions": [
+      "admin Zoé"
     ],
-    "expected": "200 OK, []"
+    "steps": [
+      "POST /rooms, X-User-Id: 9999, corps {\"name\": \"Salle Test\", \"capacity\": 10}"
+    ],
+    "expected": "401"
   },
   {
     "id": "TC-017",
-    "req_id": "REQ-003",
-    "title": "List users returns 200 OK with multiple users",
-    "type": "limite",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
+    "req_id": "REQ-006",
+    "title": "Création de salle avec authentification valide",
+    "type": "nominal",
+    "preconditions": [
+      "admin Zoé"
     ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
+    "steps": [
+      "POST /rooms, X-User-Id: {zoe.id}, corps {\"name\": \"Salle Test\", \"capacity\": 10}"
+    ],
+    "expected": "201, id, name = Salle Test, capacity = 10"
   },
   {
     "id": "TC-018",
-    "req_id": "REQ-003",
-    "title": "List users returns 200 OK with multiple users",
-    "type": "negatif",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
+    "req_id": "REQ-007",
+    "title": "Création de salle par un administrateur",
+    "type": "nominal",
+    "preconditions": [
+      "admin Zoé"
     ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
+    "steps": [
+      "POST /rooms, X-User-Id: {zoe.id}, corps {\"name\": \"Salle Admin\", \"capacity\": 10}"
+    ],
+    "expected": "201, id, name = Salle Admin, capacity = 10"
   },
   {
     "id": "TC-019",
-    "req_id": "REQ-004",
-    "title": "Health endpoint returns 200 OK",
-    "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
+    "req_id": "REQ-007",
+    "title": "Création de salle par un utilisateur simple",
+    "type": "negatif",
+    "preconditions": [
+      "utilisateur Alice"
     ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
+    "steps": [
+      "POST /rooms, X-User-Id: {alice.id}, corps {\"name\": \"Salle Interdite\", \"capacity\": 10}"
+    ],
+    "expected": "403"
   },
   {
     "id": "TC-020",
-    "req_id": "REQ-004",
-    "title": "Health endpoint returns 200 OK with custom message",
+    "req_id": "REQ-008",
+    "title": "Création de salle avec capacité minimale",
     "type": "limite",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
+    "preconditions": [
+      "admin Zoé"
     ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
+    "steps": [
+      "POST /rooms, X-User-Id: {zoe.id}, corps {\"name\": \"Salle Min\", \"capacity\": 1}"
+    ],
+    "expected": "201, id, name = Salle Min, capacity = 1"
   },
   {
     "id": "TC-021",
-    "req_id": "REQ-004",
-    "title": "Health endpoint returns 200 OK with custom message",
-    "type": "negatif",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
+    "req_id": "REQ-008",
+    "title": "Création de salle avec capacité maximale",
+    "type": "limite",
+    "preconditions": [
+      "admin Zoé"
     ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
+    "steps": [
+      "POST /rooms, X-User-Id: {zoe.id}, corps {\"name\": \"Salle Max\", \"capacity\": 500}"
+    ],
+    "expected": "201, id, name = Salle Max, capacity = 500"
   },
   {
     "id": "TC-022",
-    "req_id": "REQ-004",
-    "title": "List users returns 200 OK with empty list",
-    "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
+    "req_id": "REQ-008",
+    "title": "Création de salle avec capacité nulle",
+    "type": "negatif",
+    "preconditions": [
+      "admin Zoé"
     ],
-    "expected": "200 OK, []"
+    "steps": [
+      "POST /rooms, X-User-Id: {zoe.id}, corps {\"name\": \"Salle Nulle\", \"capacity\": 0}"
+    ],
+    "expected": "422"
   },
   {
     "id": "TC-023",
-    "req_id": "REQ-004",
-    "title": "List users returns 200 OK with multiple users",
-    "type": "limite",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
+    "req_id": "REQ-008",
+    "title": "Création de salle avec capacité négative",
+    "type": "negatif",
+    "preconditions": [
+      "admin Zoé"
     ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
+    "steps": [
+      "POST /rooms, X-User-Id: {zoe.id}, corps {\"name\": \"Salle Négative\", \"capacity\": -1}"
+    ],
+    "expected": "422"
   },
   {
     "id": "TC-024",
-    "req_id": "REQ-004",
-    "title": "List users returns 200 OK with multiple users",
-    "type": "negatif",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
+    "req_id": "REQ-009",
+    "title": "Création de deux salles avec des noms distincts",
+    "type": "nominal",
+    "preconditions": [
+      "admin Zoé"
     ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
+    "steps": [
+      "POST /rooms, X-User-Id: {zoé.id}, corps {\"name\": \"Salle A\", \"capacity\": 10}",
+      "POST /rooms, X-User-Id: {zoé.id}, corps {\"name\": \"Salle B\", \"capacity\": 10}"
+    ],
+    "expected": "201 pour les deux requêtes, avec des id distincts"
   },
   {
     "id": "TC-025",
-    "req_id": "REQ-005",
-    "title": "Health endpoint returns 200 OK",
-    "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
+    "req_id": "REQ-009",
+    "title": "Création d'une salle avec un nom identique en casse différente",
+    "type": "negatif",
+    "preconditions": [
+      "admin Zoé",
+      "salle S1 créée par Zoé avec le nom \"Salle A\""
     ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
+    "steps": [
+      "POST /rooms, X-User-Id: {zoé.id}, corps {\"name\": \"salle a\", \"capacity\": 10}"
+    ],
+    "expected": "409"
   },
   {
     "id": "TC-026",
-    "req_id": "REQ-005",
-    "title": "Health endpoint returns 200 OK with custom message",
-    "type": "limite",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
+    "req_id": "REQ-009",
+    "title": "Création d'une salle avec un nom identique en casse identique",
+    "type": "negatif",
+    "preconditions": [
+      "admin Zoé",
+      "salle S1 créée par Zoé avec le nom \"Salle A\""
     ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
+    "steps": [
+      "POST /rooms, X-User-Id: {zoé.id}, corps {\"name\": \"Salle A\", \"capacity\": 10}"
+    ],
+    "expected": "409"
   },
   {
     "id": "TC-027",
-    "req_id": "REQ-005",
-    "title": "Health endpoint returns 200 OK with custom message",
-    "type": "negatif",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
+    "req_id": "REQ-010",
+    "title": "Liste des salles existantes",
+    "type": "nominal",
+    "preconditions": [
+      "admin Zoé",
+      "salle S1 créée par Zoé",
+      "salle S2 créée par Zoé"
     ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
+    "steps": [
+      "GET /rooms"
+    ],
+    "expected": "200, liste contenant {S1.id} et {S2.id}"
   },
   {
     "id": "TC-028",
-    "req_id": "REQ-005",
-    "title": "List users returns 200 OK with empty list",
+    "req_id": "REQ-010",
+    "title": "Consultation d'une salle existante",
     "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
+    "preconditions": [
+      "admin Zoé",
+      "salle S1 créée par Zoé"
     ],
-    "expected": "200 OK, []"
+    "steps": [
+      "GET /rooms/{S1.id}"
+    ],
+    "expected": "200, id = {S1.id}"
   },
   {
     "id": "TC-029",
-    "req_id": "REQ-005",
-    "title": "List users returns 200 OK with multiple users",
-    "type": "limite",
+    "req_id": "REQ-010",
+    "title": "Consultation d'une salle inexistante",
+    "type": "negatif",
     "preconditions": [],
     "steps": [
-      "GET /users"
+      "GET /rooms/9999"
     ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
+    "expected": "404"
   },
   {
     "id": "TC-030",
-    "req_id": "REQ-005",
-    "title": "List users returns 200 OK with multiple users",
-    "type": "negatif",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
+    "req_id": "REQ-011",
+    "title": "Création d'une réservation valide",
+    "type": "nominal",
+    "preconditions": [
+      "utilisateur Alice",
+      "salle S1 créée par un admin"
     ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
+    "steps": [
+      "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S1.id}, \"start\": \"T\", \"end\": \"T + 2 h\", \"attendees\": 5}"
+    ],
+    "expected": "201, id, room_id = {S1.id}, user_id = {alice.id}, start, end, attendees = 5"
   },
   {
     "id": "TC-031",
-    "req_id": "REQ-006",
-    "title": "Health endpoint returns 200 OK",
-    "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
+    "req_id": "REQ-011",
+    "title": "Création de réservation avec 1 participant",
+    "type": "limite",
+    "preconditions": [
+      "utilisateur Bob",
+      "salle S2 créée par un admin"
     ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
+    "steps": [
+      "POST /bookings, X-User-Id: {bob.id}, corps {\"room_id\": {S2.id}, \"start\": \"T\", \"end\": \"T + 1 h\", \"attendees\": 1}"
+    ],
+    "expected": "201, id, room_id = {S2.id}, user_id = {bob.id}, start, end, attendees = 1"
   },
   {
     "id": "TC-032",
-    "req_id": "REQ-006",
-    "title": "Health endpoint returns 200 OK with custom message",
-    "type": "limite",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
+    "req_id": "REQ-011",
+    "title": "Création de réservation sans authentification",
+    "type": "negatif",
+    "preconditions": [
+      "salle S1 créée par un admin"
     ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
+    "steps": [
+      "POST /bookings, corps {\"room_id\": {S1.id}, \"start\": \"T\", \"end\": \"T + 2 h\", \"attendees\": 5}"
+    ],
+    "expected": "401"
   },
   {
     "id": "TC-033",
-    "req_id": "REQ-006",
-    "title": "Health endpoint returns 200 OK with custom message",
-    "type": "negatif",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
+    "req_id": "REQ-012",
+    "title": "Création de réservation avec une salle existante",
+    "type": "nominal",
+    "preconditions": [
+      "utilisateur Alice",
+      "salle S1 créée par un admin"
     ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
+    "steps": [
+      "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S1.id}, \"start\": \"T\", \"end\": \"T + 1 h\"}"
+    ],
+    "expected": "201, id, room_id = {S1.id}, user_id = {alice.id}"
   },
   {
     "id": "TC-034",
-    "req_id": "REQ-006",
-    "title": "List users returns 200 OK with empty list",
-    "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
+    "req_id": "REQ-012",
+    "title": "Création de réservation avec une salle inexistante",
+    "type": "negatif",
+    "preconditions": [
+      "utilisateur Alice"
     ],
-    "expected": "200 OK, []"
+    "steps": [
+      "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": 9999, \"start\": \"T\", \"end\": \"T + 1 h\"}"
+    ],
+    "expected": "404"
   },
   {
     "id": "TC-035",
-    "req_id": "REQ-006",
-    "title": "List users returns 200 OK with multiple users",
-    "type": "limite",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
+    "req_id": "REQ-013",
+    "title": "Réservation avec fin strictement postérieure au début",
+    "type": "nominal",
+    "preconditions": [
+      "admin Zoé",
+      "utilisateur Alice",
+      "salle S1 créée par Zoé"
     ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
+    "steps": [
+      "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S1.id}, \"start\": \"T\", \"end\": \"T + 1 h\"}"
+    ],
+    "expected": "201, id, room_id = {S1.id}, user_id = {alice.id}, start, end, attendees"
   },
   {
     "id": "TC-036",
-    "req_id": "REQ-006",
-    "title": "List users returns 200 OK with multiple users",
+    "req_id": "REQ-013",
+    "title": "Réservation avec fin égale au début",
     "type": "negatif",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
+    "preconditions": [
+      "admin Zoé",
+      "utilisateur Alice",
+      "salle S1 créée par Zoé"
     ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
+    "steps": [
+      "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S1.id}, \"start\": \"T\", \"end\": \"T\"}"
+    ],
+    "expected": "422"
   },
   {
     "id": "TC-037",
-    "req_id": "REQ-007",
-    "title": "Health endpoint returns 200 OK",
-    "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
+    "req_id": "REQ-013",
+    "title": "Réservation avec fin antérieure au début",
+    "type": "negatif",
+    "preconditions": [
+      "admin Zoé",
+      "utilisateur Alice",
+      "salle S1 créée par Zoé"
     ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
+    "steps": [
+      "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S1.id}, \"start\": \"T + 1 h\", \"end\": \"T\"}"
+    ],
+    "expected": "422"
   },
   {
     "id": "TC-038",
-    "req_id": "REQ-007",
-    "title": "Health endpoint returns 200 OK with custom message",
+    "req_id": "REQ-014",
+    "title": "Réservation de 4 heures exactement",
     "type": "limite",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
+    "preconditions": [
+      "admin Zoé",
+      "utilisateur Alice",
+      "salle S1 créée par Zoé"
     ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
+    "steps": [
+      "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S1.id}, \"start\": \"T\", \"end\": \"T + 4 h\"}"
+    ],
+    "expected": "201, id, room_id = {S1.id}, user_id = {alice.id}, start = T, end = T + 4 h"
   },
   {
     "id": "TC-039",
-    "req_id": "REQ-007",
-    "title": "Health endpoint returns 200 OK with custom message",
+    "req_id": "REQ-014",
+    "title": "Réservation de 4 heures et 1 minute",
     "type": "negatif",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
+    "preconditions": [
+      "admin Zoé",
+      "utilisateur Alice",
+      "salle S1 créée par Zoé"
     ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
+    "steps": [
+      "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S1.id}, \"start\": \"T\", \"end\": \"T + 4 h 01 min\"}"
+    ],
+    "expected": "422"
   },
   {
     "id": "TC-040",
-    "req_id": "REQ-007",
-    "title": "List users returns 200 OK with empty list",
-    "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
+    "req_id": "REQ-015",
+    "title": "Réservation avec début dans le passé",
+    "type": "negatif",
+    "preconditions": [
+      "admin Zoé",
+      "utilisateur Alice",
+      "salle S1 créée par Zoé"
     ],
-    "expected": "200 OK, []"
+    "steps": [
+      "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S1.id}, \"start\": \"T - 2 jours\", \"end\": \"T - 2 jours + 1 h\"}"
+    ],
+    "expected": "422"
   },
   {
     "id": "TC-041",
-    "req_id": "REQ-007",
-    "title": "List users returns 200 OK with multiple users",
-    "type": "limite",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
+    "req_id": "REQ-015",
+    "title": "Réservation avec début futur",
+    "type": "nominal",
+    "preconditions": [
+      "admin Zoé",
+      "utilisateur Alice",
+      "salle S1 créée par Zoé"
     ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
+    "steps": [
+      "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S1.id}, \"start\": \"T\", \"end\": \"T + 1 h\"}"
+    ],
+    "expected": "201, id, room_id = {S1.id}, user_id = {alice.id}, start, end, attendees"
   },
   {
     "id": "TC-042",
-    "req_id": "REQ-007",
-    "title": "List users returns 200 OK with multiple users",
+    "req_id": "REQ-016",
+    "title": "Chevauchement partiel d'une réservation existante",
     "type": "negatif",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
+    "preconditions": [
+      "admin Zoé",
+      "utilisateur Alice",
+      "salle S1 créée par Zoé",
+      "resa1 : Alice réserve S1 de T à T + 2 h"
     ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
+    "steps": [
+      "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S1.id}, \"start\": \"T + 1 h\", \"end\": \"T + 3 h\"}"
+    ],
+    "expected": "409"
   },
   {
     "id": "TC-043",
-    "req_id": "REQ-008",
-    "title": "Health endpoint returns 200 OK",
-    "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
+    "req_id": "REQ-016",
+    "title": "Chevauchement total d'une réservation existante",
+    "type": "negatif",
+    "preconditions": [
+      "admin Zoé",
+      "utilisateur Alice",
+      "salle S1 créée par Zoé",
+      "resa1 : Alice réserve S1 de T à T + 2 h"
     ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
+    "steps": [
+      "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S1.id}, \"start\": \"T + 30 min\", \"end\": \"T + 1 h 30 min\"}"
+    ],
+    "expected": "409"
   },
   {
     "id": "TC-044",
-    "req_id": "REQ-008",
-    "title": "Health endpoint returns 200 OK with custom message",
-    "type": "limite",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
+    "req_id": "REQ-016",
+    "title": "Créneau contigu à une réservation existante",
+    "type": "nominal",
+    "preconditions": [
+      "admin Zoé",
+      "utilisateur Alice",
+      "salle S1 créée par Zoé",
+      "resa1 : Alice réserve S1 de T à T + 2 h"
     ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
+    "steps": [
+      "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S1.id}, \"start\": \"T + 2 h\", \"end\": \"T + 3 h\"}"
+    ],
+    "expected": "201, room_id = {S1.id}, start = T + 2 h, end = T + 3 h"
   },
   {
     "id": "TC-045",
-    "req_id": "REQ-008",
-    "title": "Health endpoint returns 200 OK with custom message",
-    "type": "negatif",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
+    "req_id": "REQ-017",
+    "title": "Créneau contigu immédiatement après une réservation existante",
+    "type": "nominal",
+    "preconditions": [
+      "admin Zoé",
+      "utilisateur Alice",
+      "salle S1 créée par Zoé",
+      "resa1 : Alice réserve S1 de T à T + 2 h"
     ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
+    "steps": [
+      "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S1.id}, \"start\": \"T + 2 h\", \"end\": \"T + 3 h\"}"
+    ],
+    "expected": "201, room_id = {S1.id}, start = T + 2 h, end = T + 3 h"
   },
   {
     "id": "TC-046",
-    "req_id": "REQ-008",
-    "title": "List users returns 200 OK with empty list",
+    "req_id": "REQ-017",
+    "title": "Créneau contigu immédiatement avant une réservation existante",
     "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
+    "preconditions": [
+      "admin Zoé",
+      "utilisateur Alice",
+      "salle S1 créée par Zoé",
+      "resa1 : Alice réserve S1 de T + 2 h à T + 4 h"
     ],
-    "expected": "200 OK, []"
+    "steps": [
+      "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S1.id}, \"start\": \"T\", \"end\": \"T + 2 h\"}"
+    ],
+    "expected": "201, room_id = {S1.id}, start = T, end = T + 2 h"
   },
   {
     "id": "TC-047",
-    "req_id": "REQ-008",
-    "title": "List users returns 200 OK with multiple users",
-    "type": "limite",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
+    "req_id": "REQ-017",
+    "title": "Créneau qui chevauche partiellement une réservation existante",
+    "type": "negatif",
+    "preconditions": [
+      "admin Zoé",
+      "utilisateur Alice",
+      "salle S1 créée par Zoé",
+      "resa1 : Alice réserve S1 de T à T + 2 h"
     ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
+    "steps": [
+      "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S1.id}, \"start\": \"T + 1 h\", \"end\": \"T + 3 h\"}"
+    ],
+    "expected": "409"
   },
   {
     "id": "TC-048",
-    "req_id": "REQ-008",
-    "title": "List users returns 200 OK with multiple users",
-    "type": "negatif",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
+    "req_id": "REQ-018",
+    "title": "Réservation simultanée dans deux salles différentes",
+    "type": "nominal",
+    "preconditions": [
+      "admin Zoé",
+      "utilisateur Alice",
+      "salle S1 créée par Zoé",
+      "salle S2 créée par Zoé"
     ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
+    "steps": [
+      "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S1.id}, \"start\": \"T\", \"end\": \"T + 2 h\"}",
+      "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S2.id}, \"start\": \"T\", \"end\": \"T + 2 h\"}"
+    ],
+    "expected": "201 pour les deux requêtes, avec room_id respectivement {S1.id} et {S2.id}"
   },
   {
     "id": "TC-049",
-    "req_id": "REQ-009",
-    "title": "Health endpoint returns 200 OK",
-    "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
+    "req_id": "REQ-018",
+    "title": "Chevauchement dans la même salle refusé",
+    "type": "negatif",
+    "preconditions": [
+      "admin Zoé",
+      "utilisateur Alice",
+      "salle S1 créée par Zoé",
+      "resa1 : Alice réserve S1 de T à T + 2 h"
     ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
+    "steps": [
+      "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S1.id}, \"start\": \"T + 1 h\", \"end\": \"T + 3 h\"}"
+    ],
+    "expected": "409"
   },
   {
     "id": "TC-050",
-    "req_id": "REQ-009",
-    "title": "Health endpoint returns 200 OK with custom message",
-    "type": "limite",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
+    "req_id": "REQ-019",
+    "title": "Réservation avec nombre de participants égal à la capacité",
+    "type": "nominal",
+    "preconditions": [
+      "admin Zoé",
+      "utilisateur Alice",
+      "salle S1 créée par Zoé avec capacité 10"
     ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
+    "steps": [
+      "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S1.id}, \"start\": \"T\", \"end\": \"T + 1 h\", \"attendees\": 10}"
+    ],
+    "expected": "201, id, room_id = {S1.id}, user_id = {alice.id}, attendees = 10"
   },
   {
     "id": "TC-051",
-    "req_id": "REQ-009",
-    "title": "Health endpoint returns 200 OK with custom message",
+    "req_id": "REQ-019",
+    "title": "Réservation avec nombre de participants dépassant la capacité",
     "type": "negatif",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
+    "preconditions": [
+      "admin Zoé",
+      "utilisateur Alice",
+      "salle S1 créée par Zoé avec capacité 10"
     ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
+    "steps": [
+      "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S1.id}, \"start\": \"T\", \"end\": \"T + 1 h\", \"attendees\": 11}"
+    ],
+    "expected": "422"
   },
   {
     "id": "TC-052",
-    "req_id": "REQ-009",
-    "title": "List users returns 200 OK with empty list",
+    "req_id": "REQ-020",
+    "title": "Création de la 3e réservation autorisée",
     "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
+    "preconditions": [
+      "admin Zoé",
+      "utilisateur Alice",
+      "salle S1 créée par Zoé",
+      "resa1 : Alice réserve S1 de T à T + 1 h",
+      "resa2 : Alice réserve S1 de T + 2 h à T + 3 h"
     ],
-    "expected": "200 OK, []"
+    "steps": [
+      "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S1.id}, \"start\": \"T + 4 h\", \"end\": \"T + 5 h\"}"
+    ],
+    "expected": "201, id, room_id = {S1.id}, user_id = {alice.id}"
   },
   {
     "id": "TC-053",
-    "req_id": "REQ-009",
-    "title": "List users returns 200 OK with multiple users",
-    "type": "limite",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
+    "req_id": "REQ-020",
+    "title": "Refus de la 4e réservation",
+    "type": "negatif",
+    "preconditions": [
+      "admin Zoé",
+      "utilisateur Alice",
+      "salle S1 créée par Zoé",
+      "resa1 : Alice réserve S1 de T à T + 1 h",
+      "resa2 : Alice réserve S1 de T + 2 h à T + 3 h",
+      "resa3 : Alice réserve S1 de T + 4 h à T + 5 h"
     ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
+    "steps": [
+      "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S1.id}, \"start\": \"T + 6 h\", \"end\": \"T + 7 h\"}"
+    ],
+    "expected": "409"
   },
   {
     "id": "TC-054",
-    "req_id": "REQ-009",
-    "title": "List users returns 200 OK with multiple users",
-    "type": "negatif",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
+    "req_id": "REQ-020",
+    "title": "Quota indépendant par utilisateur",
+    "type": "nominal",
+    "preconditions": [
+      "admin Zoé",
+      "utilisateur Alice",
+      "utilisateur Bob",
+      "salle S1 créée par Zoé",
+      "resa1 : Alice réserve S1 de T à T + 1 h",
+      "resa2 : Alice réserve S1 de T + 2 h à T + 3 h",
+      "resa3 : Alice réserve S1 de T + 4 h à T + 5 h"
     ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
+    "steps": [
+      "POST /bookings, X-User-Id: {bob.id}, corps {\"room_id\": {S1.id}, \"start\": \"T + 6 h\", \"end\": \"T + 7 h\"}"
+    ],
+    "expected": "201, id, room_id = {S1.id}, user_id = {bob.id}"
   },
   {
     "id": "TC-055",
-    "req_id": "REQ-010",
-    "title": "Health endpoint returns 200 OK",
+    "req_id": "REQ-021",
+    "title": "Annulation par le propriétaire",
     "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
+    "preconditions": [
+      "utilisateur Alice",
+      "salle S1 créée par un admin",
+      "resa1 : Alice réserve S1 de T à T + 1 h"
     ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
+    "steps": [
+      "DELETE /bookings/{resa1.id} avec X-User-Id: {alice.id}",
+      "GET /bookings/{resa1.id}"
+    ],
+    "expected": "204 puis 404"
   },
   {
     "id": "TC-056",
-    "req_id": "REQ-010",
-    "title": "Health endpoint returns 200 OK with custom message",
-    "type": "limite",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
+    "req_id": "REQ-021",
+    "title": "Annulation par un admin",
+    "type": "nominal",
+    "preconditions": [
+      "utilisateur Alice",
+      "admin Zoé",
+      "salle S1 créée par Zoé",
+      "resa1 : Alice réserve S1 de T à T + 1 h"
     ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
+    "steps": [
+      "DELETE /bookings/{resa1.id} avec X-User-Id: {zoé.id}",
+      "GET /bookings/{resa1.id}"
+    ],
+    "expected": "204 puis 404"
   },
   {
     "id": "TC-057",
-    "req_id": "REQ-010",
-    "title": "Health endpoint returns 200 OK with custom message",
+    "req_id": "REQ-021",
+    "title": "Annulation interdite à un tiers",
     "type": "negatif",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
+    "preconditions": [
+      "utilisateur Alice",
+      "utilisateur Bob",
+      "salle S1 créée par un admin",
+      "resa1 : Alice réserve S1 de T à T + 1 h"
     ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
+    "steps": [
+      "DELETE /bookings/{resa1.id} avec X-User-Id: {bob.id}",
+      "GET /bookings/{resa1.id}"
+    ],
+    "expected": "403 puis 200"
   },
   {
     "id": "TC-058",
-    "req_id": "REQ-010",
-    "title": "List users returns 200 OK with empty list",
+    "req_id": "REQ-022",
+    "title": "Annulation par l'admin de la réservation d'un utilisateur",
     "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
+    "preconditions": [
+      "admin Zoé",
+      "utilisateur Alice",
+      "salle S1 créée par Zoé",
+      "resa1 : Alice réserve S1 de T à T + 2 h"
     ],
-    "expected": "200 OK, []"
+    "steps": [
+      "DELETE /bookings/{resa1.id}, X-User-Id: {zoé.id}"
+    ],
+    "expected": "204"
   },
   {
     "id": "TC-059",
-    "req_id": "REQ-010",
-    "title": "List users returns 200 OK with multiple users",
-    "type": "limite",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
+    "req_id": "REQ-022",
+    "title": "Annulation par le propriétaire de sa réservation",
+    "type": "nominal",
+    "preconditions": [
+      "utilisateur Alice",
+      "salle S2 créée par un admin",
+      "resa2 : Alice réserve S2 de T à T + 2 h"
     ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
+    "steps": [
+      "DELETE /bookings/{resa2.id}, X-User-Id: {alice.id}"
+    ],
+    "expected": "204"
   },
   {
     "id": "TC-060",
-    "req_id": "REQ-010",
-    "title": "List users returns 200 OK with multiple users",
+    "req_id": "REQ-022",
+    "title": "Annulation interdite à un autre utilisateur",
     "type": "negatif",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
+    "preconditions": [
+      "utilisateur Alice",
+      "utilisateur Bob",
+      "salle S3 créée par un admin",
+      "resa3 : Alice réserve S3 de T à T + 2 h"
     ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
+    "steps": [
+      "DELETE /bookings/{resa3.id}, X-User-Id: {bob.id}",
+      "GET /bookings/{resa3.id}"
+    ],
+    "expected": "403, puis 200"
   },
   {
     "id": "TC-061",
-    "req_id": "REQ-011",
-    "title": "Health endpoint returns 200 OK",
+    "req_id": "REQ-023",
+    "title": "Filtrage des réservations par salle existante",
     "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
+    "preconditions": [
+      "admin Zoé",
+      "utilisateur Alice",
+      "salle S1 créée par Zoé (capacité 10)",
+      "salle S2 créée par Zoé (capacité 10)",
+      "resa1 : Alice réserve S1 de T à T + 1 h",
+      "resa2 : Alice réserve S2 de T à T + 1 h"
     ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
+    "steps": [
+      "GET /bookings?room_id={S1.id}"
+    ],
+    "expected": "200, liste contenant uniquement {resa1.id}"
   },
   {
     "id": "TC-062",
-    "req_id": "REQ-011",
-    "title": "Health endpoint returns 200 OK with custom message",
-    "type": "limite",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
-    ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
-  },
-  {
-    "id": "TC-063",
-    "req_id": "REQ-011",
-    "title": "Health endpoint returns 200 OK with custom message",
-    "type": "negatif",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
-    ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
-  },
-  {
-    "id": "TC-064",
-    "req_id": "REQ-011",
-    "title": "List users returns 200 OK with empty list",
-    "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
-    ],
-    "expected": "200 OK, []"
-  },
-  {
-    "id": "TC-065",
-    "req_id": "REQ-011",
-    "title": "List users returns 200 OK with multiple users",
-    "type": "limite",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
-    ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
-  },
-  {
-    "id": "TC-066",
-    "req_id": "REQ-011",
-    "title": "List users returns 200 OK with multiple users",
-    "type": "negatif",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
-    ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
-  },
-  {
-    "id": "TC-067",
-    "req_id": "REQ-012",
-    "title": "Health endpoint returns 200 OK",
-    "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
-    ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
-  },
-  {
-    "id": "TC-068",
-    "req_id": "REQ-012",
-    "title": "Health endpoint returns 200 OK with custom message",
-    "type": "limite",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
-    ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
-  },
-  {
-    "id": "TC-069",
-    "req_id": "REQ-012",
-    "title": "Health endpoint returns 200 OK with custom message",
-    "type": "negatif",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
-    ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
-  },
-  {
-    "id": "TC-070",
-    "req_id": "REQ-012",
-    "title": "List users returns 200 OK with empty list",
-    "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
-    ],
-    "expected": "200 OK, []"
-  },
-  {
-    "id": "TC-071",
-    "req_id": "REQ-012",
-    "title": "List users returns 200 OK with multiple users",
-    "type": "limite",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
-    ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
-  },
-  {
-    "id": "TC-072",
-    "req_id": "REQ-012",
-    "title": "List users returns 200 OK with multiple users",
-    "type": "negatif",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
-    ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
-  },
-  {
-    "id": "TC-073",
-    "req_id": "REQ-013",
-    "title": "Health endpoint returns 200 OK",
-    "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
-    ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
-  },
-  {
-    "id": "TC-074",
-    "req_id": "REQ-013",
-    "title": "Health endpoint returns 200 OK with custom message",
-    "type": "limite",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
-    ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
-  },
-  {
-    "id": "TC-075",
-    "req_id": "REQ-013",
-    "title": "Health endpoint returns 200 OK with custom message",
-    "type": "negatif",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
-    ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
-  },
-  {
-    "id": "TC-076",
-    "req_id": "REQ-013",
-    "title": "List users returns 200 OK with empty list",
-    "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
-    ],
-    "expected": "200 OK, []"
-  },
-  {
-    "id": "TC-077",
-    "req_id": "REQ-013",
-    "title": "List users returns 200 OK with multiple users",
-    "type": "limite",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
-    ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
-  },
-  {
-    "id": "TC-078",
-    "req_id": "REQ-013",
-    "title": "List users returns 200 OK with multiple users",
-    "type": "negatif",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
-    ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
-  },
-  {
-    "id": "TC-079",
-    "req_id": "REQ-014",
-    "title": "Health endpoint returns 200 OK",
-    "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
-    ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
-  },
-  {
-    "id": "TC-080",
-    "req_id": "REQ-014",
-    "title": "Health endpoint returns 200 OK with custom message",
-    "type": "limite",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
-    ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
-  },
-  {
-    "id": "TC-081",
-    "req_id": "REQ-014",
-    "title": "Health endpoint returns 200 OK with custom message",
-    "type": "negatif",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
-    ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
-  },
-  {
-    "id": "TC-082",
-    "req_id": "REQ-014",
-    "title": "List users returns 200 OK with empty list",
-    "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
-    ],
-    "expected": "200 OK, []"
-  },
-  {
-    "id": "TC-083",
-    "req_id": "REQ-014",
-    "title": "List users returns 200 OK with multiple users",
-    "type": "limite",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
-    ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
-  },
-  {
-    "id": "TC-084",
-    "req_id": "REQ-014",
-    "title": "List users returns 200 OK with multiple users",
-    "type": "negatif",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
-    ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
-  },
-  {
-    "id": "TC-085",
-    "req_id": "REQ-015",
-    "title": "Health endpoint returns 200 OK",
-    "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
-    ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
-  },
-  {
-    "id": "TC-086",
-    "req_id": "REQ-015",
-    "title": "Health endpoint returns 200 OK with custom message",
-    "type": "limite",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
-    ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
-  },
-  {
-    "id": "TC-087",
-    "req_id": "REQ-015",
-    "title": "Health endpoint returns 200 OK with custom message",
-    "type": "negatif",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
-    ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
-  },
-  {
-    "id": "TC-088",
-    "req_id": "REQ-015",
-    "title": "List users returns 200 OK with empty list",
-    "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
-    ],
-    "expected": "200 OK, []"
-  },
-  {
-    "id": "TC-089",
-    "req_id": "REQ-015",
-    "title": "List users returns 200 OK with multiple users",
-    "type": "limite",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
-    ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
-  },
-  {
-    "id": "TC-090",
-    "req_id": "REQ-015",
-    "title": "List users returns 200 OK with multiple users",
-    "type": "negatif",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
-    ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
-  },
-  {
-    "id": "TC-091",
-    "req_id": "REQ-016",
-    "title": "Health endpoint returns 200 OK",
-    "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
-    ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
-  },
-  {
-    "id": "TC-092",
-    "req_id": "REQ-016",
-    "title": "Health endpoint returns 200 OK with custom message",
-    "type": "limite",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
-    ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
-  },
-  {
-    "id": "TC-093",
-    "req_id": "REQ-016",
-    "title": "Health endpoint returns 200 OK with custom message",
-    "type": "negatif",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
-    ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
-  },
-  {
-    "id": "TC-094",
-    "req_id": "REQ-016",
-    "title": "List users returns 200 OK with empty list",
-    "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
-    ],
-    "expected": "200 OK, []"
-  },
-  {
-    "id": "TC-095",
-    "req_id": "REQ-016",
-    "title": "List users returns 200 OK with multiple users",
-    "type": "limite",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
-    ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
-  },
-  {
-    "id": "TC-096",
-    "req_id": "REQ-016",
-    "title": "List users returns 200 OK with multiple users",
-    "type": "negatif",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
-    ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
-  },
-  {
-    "id": "TC-097",
-    "req_id": "REQ-017",
-    "title": "Health endpoint returns 200 OK",
-    "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
-    ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
-  },
-  {
-    "id": "TC-098",
-    "req_id": "REQ-017",
-    "title": "Health endpoint returns 200 OK with custom message",
-    "type": "limite",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
-    ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
-  },
-  {
-    "id": "TC-099",
-    "req_id": "REQ-017",
-    "title": "Health endpoint returns 200 OK with custom message",
-    "type": "negatif",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
-    ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
-  },
-  {
-    "id": "TC-100",
-    "req_id": "REQ-017",
-    "title": "List users returns 200 OK with empty list",
-    "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
-    ],
-    "expected": "200 OK, []"
-  },
-  {
-    "id": "TC-101",
-    "req_id": "REQ-017",
-    "title": "List users returns 200 OK with multiple users",
-    "type": "limite",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
-    ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
-  },
-  {
-    "id": "TC-102",
-    "req_id": "REQ-017",
-    "title": "List users returns 200 OK with multiple users",
-    "type": "negatif",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
-    ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
-  },
-  {
-    "id": "TC-103",
-    "req_id": "REQ-018",
-    "title": "Health endpoint returns 200 OK",
-    "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
-    ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
-  },
-  {
-    "id": "TC-104",
-    "req_id": "REQ-018",
-    "title": "Health endpoint returns 200 OK with custom message",
-    "type": "limite",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
-    ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
-  },
-  {
-    "id": "TC-105",
-    "req_id": "REQ-018",
-    "title": "Health endpoint returns 200 OK with custom message",
-    "type": "negatif",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
-    ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
-  },
-  {
-    "id": "TC-106",
-    "req_id": "REQ-018",
-    "title": "List users returns 200 OK with empty list",
-    "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
-    ],
-    "expected": "200 OK, []"
-  },
-  {
-    "id": "TC-107",
-    "req_id": "REQ-018",
-    "title": "List users returns 200 OK with multiple users",
-    "type": "limite",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
-    ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
-  },
-  {
-    "id": "TC-108",
-    "req_id": "REQ-018",
-    "title": "List users returns 200 OK with multiple users",
-    "type": "negatif",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
-    ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
-  },
-  {
-    "id": "TC-109",
-    "req_id": "REQ-019",
-    "title": "Health endpoint returns 200 OK",
-    "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
-    ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
-  },
-  {
-    "id": "TC-110",
-    "req_id": "REQ-019",
-    "title": "Health endpoint returns 200 OK with custom message",
-    "type": "limite",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
-    ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
-  },
-  {
-    "id": "TC-111",
-    "req_id": "REQ-019",
-    "title": "Health endpoint returns 200 OK with custom message",
-    "type": "negatif",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
-    ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
-  },
-  {
-    "id": "TC-112",
-    "req_id": "REQ-019",
-    "title": "List users returns 200 OK with empty list",
-    "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
-    ],
-    "expected": "200 OK, []"
-  },
-  {
-    "id": "TC-113",
-    "req_id": "REQ-019",
-    "title": "List users returns 200 OK with multiple users",
-    "type": "limite",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
-    ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
-  },
-  {
-    "id": "TC-114",
-    "req_id": "REQ-019",
-    "title": "List users returns 200 OK with multiple users",
-    "type": "negatif",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
-    ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
-  },
-  {
-    "id": "TC-115",
-    "req_id": "REQ-020",
-    "title": "Health endpoint returns 200 OK",
-    "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
-    ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
-  },
-  {
-    "id": "TC-116",
-    "req_id": "REQ-020",
-    "title": "Health endpoint returns 200 OK with custom message",
-    "type": "limite",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
-    ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
-  },
-  {
-    "id": "TC-117",
-    "req_id": "REQ-020",
-    "title": "Health endpoint returns 200 OK with custom message",
-    "type": "negatif",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
-    ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
-  },
-  {
-    "id": "TC-118",
-    "req_id": "REQ-020",
-    "title": "List users returns 200 OK with empty list",
-    "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
-    ],
-    "expected": "200 OK, []"
-  },
-  {
-    "id": "TC-119",
-    "req_id": "REQ-020",
-    "title": "List users returns 200 OK with multiple users",
-    "type": "limite",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
-    ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
-  },
-  {
-    "id": "TC-120",
-    "req_id": "REQ-020",
-    "title": "List users returns 200 OK with multiple users",
-    "type": "negatif",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
-    ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
-  },
-  {
-    "id": "TC-121",
-    "req_id": "REQ-021",
-    "title": "Health endpoint returns 200 OK",
-    "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
-    ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
-  },
-  {
-    "id": "TC-122",
-    "req_id": "REQ-021",
-    "title": "Health endpoint returns 200 OK with custom message",
-    "type": "limite",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
-    ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
-  },
-  {
-    "id": "TC-123",
-    "req_id": "REQ-021",
-    "title": "Health endpoint returns 200 OK with custom message",
-    "type": "negatif",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
-    ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
-  },
-  {
-    "id": "TC-124",
-    "req_id": "REQ-021",
-    "title": "List users returns 200 OK with empty list",
-    "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
-    ],
-    "expected": "200 OK, []"
-  },
-  {
-    "id": "TC-125",
-    "req_id": "REQ-021",
-    "title": "List users returns 200 OK with multiple users",
-    "type": "limite",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
-    ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
-  },
-  {
-    "id": "TC-126",
-    "req_id": "REQ-021",
-    "title": "List users returns 200 OK with multiple users",
-    "type": "negatif",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
-    ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
-  },
-  {
-    "id": "TC-127",
-    "req_id": "REQ-022",
-    "title": "Health endpoint returns 200 OK",
-    "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
-    ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
-  },
-  {
-    "id": "TC-128",
-    "req_id": "REQ-022",
-    "title": "Health endpoint returns 200 OK with custom message",
-    "type": "limite",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
-    ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
-  },
-  {
-    "id": "TC-129",
-    "req_id": "REQ-022",
-    "title": "Health endpoint returns 200 OK with custom message",
-    "type": "negatif",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
-    ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
-  },
-  {
-    "id": "TC-130",
-    "req_id": "REQ-022",
-    "title": "List users returns 200 OK with empty list",
-    "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
-    ],
-    "expected": "200 OK, []"
-  },
-  {
-    "id": "TC-131",
-    "req_id": "REQ-022",
-    "title": "List users returns 200 OK with multiple users",
-    "type": "limite",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
-    ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
-  },
-  {
-    "id": "TC-132",
-    "req_id": "REQ-022",
-    "title": "List users returns 200 OK with multiple users",
-    "type": "negatif",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
-    ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
-  },
-  {
-    "id": "TC-133",
     "req_id": "REQ-023",
-    "title": "Health endpoint returns 200 OK",
+    "title": "Filtrage des réservations pour une salle inconnue",
     "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
+    "preconditions": [
+      "admin Zoé",
+      "salle S1 créée par Zoé (capacité 10)"
     ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
-  },
-  {
-    "id": "TC-134",
-    "req_id": "REQ-023",
-    "title": "Health endpoint returns 200 OK with custom message",
-    "type": "limite",
-    "preconditions": [],
     "steps": [
-      "GET /health"
+      "GET /bookings?room_id=9999"
     ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
-  },
-  {
-    "id": "TC-135",
-    "req_id": "REQ-023",
-    "title": "Health endpoint returns 200 OK with custom message",
-    "type": "negatif",
-    "preconditions": [],
-    "steps": [
-      "GET /health"
-    ],
-    "expected": "200 OK, {\"status\":\"UP\"}"
-  },
-  {
-    "id": "TC-136",
-    "req_id": "REQ-023",
-    "title": "List users returns 200 OK with empty list",
-    "type": "nominal",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
-    ],
-    "expected": "200 OK, []"
-  },
-  {
-    "id": "TC-137",
-    "req_id": "REQ-023",
-    "title": "List users returns 200 OK with multiple users",
-    "type": "limite",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
-    ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
-  },
-  {
-    "id": "TC-138",
-    "req_id": "REQ-023",
-    "title": "List users returns 200 OK with multiple users",
-    "type": "negatif",
-    "preconditions": [],
-    "steps": [
-      "GET /users"
-    ],
-    "expected": "200 OK, [{\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"role\":\"user\"},{\"name\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"role\":\"admin\"}]"
+    "expected": "200, liste vide"
   }
 ]

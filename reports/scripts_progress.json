@@ -1,0 +1,351 @@
+{
+  "REQ-001": {
+    "hash": "1171bbf25e961c65",
+    "model": "groq:qwen/qwen3.8-27b",
+    "collect_ok": true,
+    "attempts": 1,
+    "repair": {
+      "req_id": "REQ-001",
+      "tests": 2,
+      "pass_before": 2,
+      "rounds": [],
+      "pass_after": 2,
+      "still_failing": []
+    }
+  },
+  "REQ-002": {
+    "hash": "9c85fd854e659ede",
+    "model": "groq:qwen/qwen3.8-27b",
+    "collect_ok": true,
+    "attempts": 1,
+    "repair": {
+      "req_id": "REQ-002",
+      "tests": 3,
+      "pass_before": 3,
+      "rounds": [],
+      "pass_after": 3,
+      "still_failing": []
+    }
+  },
+  "REQ-003": {
+    "hash": "d9c8f256d691d07f",
+    "model": "groq:qwen/qwen3.8-27b",
+    "collect_ok": true,
+    "attempts": 1,
+    "repair": {
+      "req_id": "REQ-003",
+      "tests": 3,
+      "pass_before": 3,
+      "rounds": [],
+      "pass_after": 3,
+      "still_failing": []
+    }
+  },
+  "REQ-004": {
+    "hash": "203d1959b51a980b",
+    "model": "groq:qwen/qwen3.8-27b",
+    "collect_ok": true,
+    "attempts": 1,
+    "repair": {
+      "req_id": "REQ-004",
+      "tests": 4,
+      "pass_before": 4,
+      "rounds": [],
+      "pass_after": 4,
+      "still_failing": []
+    }
+  },
+  "REQ-005": {
+    "hash": "eebaa85e0a22b1a1",
+    "model": "groq:qwen/qwen3.8-27b",
+    "collect_ok": true,
+    "attempts": 1,
+    "repair": {
+      "req_id": "REQ-005",
+      "tests": 2,
+      "pass_before": 2,
+      "rounds": [],
+      "pass_after": 2,
+      "still_failing": []
+    }
+  },
+  "REQ-006": {
+    "hash": "8c065f06cb1e6c4b",
+    "model": "groq:qwen/qwen3.8-27b",
+    "collect_ok": true,
+    "attempts": 1,
+    "repair": {
+      "req_id": "REQ-006",
+      "tests": 3,
+      "pass_before": 3,
+      "rounds": [],
+      "pass_after": 3,
+      "still_failing": []
+    }
+  },
+  "REQ-007": {
+    "hash": "ba10f711a5fc5cf8",
+    "model": "groq:qwen/qwen3.8-27b",
+    "collect_ok": true,
+    "attempts": 1,
+    "repair": {
+      "req_id": "REQ-007",
+      "tests": 2,
+      "pass_before": 2,
+      "rounds": [],
+      "pass_after": 2,
+      "still_failing": []
+    }
+  },
+  "REQ-008": {
+    "hash": "6b46e29647f8259f",
+    "model": "groq:qwen/qwen3.8-27b",
+    "collect_ok": true,
+    "attempts": 1,
+    "repair": {
+      "req_id": "REQ-008",
+      "tests": 4,
+      "pass_before": 4,
+      "rounds": [],
+      "pass_after": 4,
+      "still_failing": []
+    }
+  },
+  "REQ-009": {
+    "hash": "0aca9c188945b5f8",
+    "model": "groq:qwen/qwen3.8-27b",
+    "collect_ok": true,
+    "attempts": 1,
+    "repair": {
+      "req_id": "REQ-009",
+      "tests": 3,
+      "pass_before": 3,
+      "rounds": [],
+      "pass_after": 3,
+      "still_failing": []
+    }
+  },
+  "REQ-010": {
+    "hash": "4b29f3102568f722",
+    "model": "groq:qwen/qwen3.8-27b",
+    "collect_ok": true,
+    "attempts": 1,
+    "repair": {
+      "req_id": "REQ-010",
+      "tests": 3,
+      "pass_before": 3,
+      "rounds": [],
+      "pass_after": 3,
+      "still_failing": []
+    }
+  },
+  "REQ-011": {
+    "hash": "9b3ca52e50ddc0f6",
+    "model": "groq:qwen/qwen3.8-27b",
+    "collect_ok": true,
+    "attempts": 1,
+    "repair": {
+      "req_id": "REQ-011",
+      "tests": 3,
+      "pass_before": 3,
+      "rounds": [],
+      "pass_after": 3,
+      "still_failing": []
+    }
+  },
+  "REQ-012": {
+    "hash": "206ce129ff02322d",
+    "model": "groq:qwen/qwen3.8-27b",
+    "collect_ok": true,
+    "attempts": 1,
+    "repair": {
+      "req_id": "REQ-012",
+      "tests": 2,
+      "pass_before": 2,
+      "rounds": [],
+      "pass_after": 2,
+      "still_failing": []
+    }
+  },
+  "REQ-013": {
+    "hash": "65e38bd0985bed04",
+    "model": "groq:qwen/qwen3.8-27b",
+    "collect_ok": true,
+    "attempts": 1,
+    "repair": {
+      "req_id": "REQ-013",
+      "tests": 3,
+      "pass_before": 3,
+      "rounds": [],
+      "pass_after": 3,
+      "still_failing": []
+    }
+  },
+  "REQ-014": {
+    "hash": "092334b51d0ceca7",
+    "model": "groq:qwen/qwen3.8-27b",
+    "collect_ok": true,
+    "attempts": 1,
+    "repair": {
+      "req_id": "REQ-014",
+      "tests": 2,
+      "pass_before": 2,
+      "rounds": [],
+      "pass_after": 2,
+      "still_failing": []
+    }
+  },
+  "REQ-015": {
+    "hash": "6b721271bda91648",
+    "model": "groq:qwen/qwen3.8-27b",
+    "collect_ok": true,
+    "attempts": 1,
+    "repair": {
+      "req_id": "REQ-015",
+      "tests": 2,
+      "pass_before": 2,
+      "rounds": [],
+      "pass_after": 2,
+      "still_failing": []
+    }
+  },
+  "REQ-016": {
+    "hash": "2c6fbd6f02278505",
+    "model": "groq:qwen/qwen3.8-27b",
+    "collect_ok": true,
+    "attempts": 1,
+    "repair": {
+      "req_id": "REQ-016",
+      "tests": 3,
+      "pass_before": 3,
+      "rounds": [],
+      "pass_after": 3,
+      "still_failing": []
+    }
+  },
+  "REQ-017": {
+    "hash": "b904b0b79fa710ab",
+    "model": "groq:qwen/qwen3.8-27b",
+    "collect_ok": true,
+    "attempts": 1,
+    "repair": {
+      "req_id": "REQ-017",
+      "tests": 3,
+      "pass_before": 3,
+      "rounds": [],
+      "pass_after": 3,
+      "still_failing": []
+    }
+  },
+  "REQ-018": {
+    "hash": "42ea6953d83848fd",
+    "model": "groq:openai/gpt-oss-20b",
+    "collect_ok": true,
+    "attempts": 1,
+    "repair": {
+      "req_id": "REQ-018",
+      "tests": 2,
+      "pass_before": 2,
+      "rounds": [],
+      "pass_after": 2,
+      "still_failing": []
+    }
+  },
+  "REQ-019": {
+    "hash": "fdf4d31647064fdc",
+    "model": "groq:openai/gpt-oss-20b",
+    "collect_ok": true,
+    "attempts": 1,
+    "repair": {
+      "req_id": "REQ-019",
+      "tests": 2,
+      "pass_before": 2,
+      "rounds": [],
+      "pass_after": 2,
+      "still_failing": []
+    }
+  },
+  "REQ-020": {
+    "hash": "24bba57113d9e93f",
+    "model": "groq:openai/gpt-oss-20b",
+    "collect_ok": true,
+    "attempts": 1,
+    "repair": {
+      "req_id": "REQ-020",
+      "tests": 3,
+      "pass_before": 0,
+      "rounds": [
+        {
+          "round": 1,
+          "failing": [
+            "test_req020_tc052_creation_de_la_3e_reservation_autorisee",
+            "test_req020_tc053_refus_de_la_4e_reservation",
+            "test_req020_tc054_quota_independant_par_utilisateur"
+          ],
+          "diagnostics": [
+            {
+              "test": "test_req020_tc052_creation_de_la_3e_reservation_autorisee",
+              "verdict": "script",
+              "explication": "Le test crée un administrateur avec make_user, ce qui entre en conflit avec l'administrateur déjà présent dans le système (email déjà utilisé)."
+            },
+            {
+              "test": "test_req020_tc053_refus_de_la_4e_reservation",
+              "verdict": "script",
+              "explication": "Même problème que le test précédent : création d'un admin via make_user provoque un conflit d'email."
+            },
+            {
+              "test": "test_req020_tc054_quota_independant_par_utilisateur",
+              "verdict": "script",
+              "explication": "Le test crée un admin avec make_user, entraînant un conflit d'email déjà existant."
+            }
+          ],
+          "failing_after": []
+        }
+      ],
+      "pass_after": 3,
+      "still_failing": []
+    }
+  },
+  "REQ-021": {
+    "hash": "484c65c79c5b5d5d",
+    "model": "groq:openai/gpt-oss-120b",
+    "collect_ok": true,
+    "attempts": 1,
+    "repair": {
+      "req_id": "REQ-021",
+      "tests": 3,
+      "pass_before": 3,
+      "rounds": [],
+      "pass_after": 3,
+      "still_failing": []
+    }
+  },
+  "REQ-022": {
+    "hash": "62f281c9d245c5f9",
+    "model": "groq:openai/gpt-oss-120b",
+    "collect_ok": true,
+    "attempts": 1,
+    "repair": {
+      "req_id": "REQ-022",
+      "tests": 3,
+      "pass_before": 3,
+      "rounds": [],
+      "pass_after": 3,
+      "still_failing": []
+    }
+  },
+  "REQ-023": {
+    "hash": "a03b6e3de043c57b",
+    "model": "groq:openai/gpt-oss-120b",
+    "collect_ok": true,
+    "attempts": 1,
+    "repair": {
+      "req_id": "REQ-023",
+      "tests": 2,
+      "pass_before": 2,
+      "rounds": [],
+      "pass_after": 2,
+      "still_failing": []
+    }
+  }
+}

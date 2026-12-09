@@ -1,0 +1,99 @@
+name: generate-tests
+# Régénère les cas de test et les scripts quand les exigences changent, puis ouvre une PR
+# (un humain relit les tests écrits par le LLM avant qu'ils n'entrent dans main).
+on:
+  push:
+    branches: [main]
+    paths:
+      - requirements/requirements.yaml
+      - prompts/0*.md
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Exigences à forcer pour l'étape 1 (ex. REQ-003 REQ-015, ou --all), vide = seulement les modifiées"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:            # jamais deux générations en parallèle (quota LLM, même branche)
+  group: generate-tests
+  cancel-in-progress: false
+
+env:
+  BRANCH: auto/generated-tests
+  LLM_PROVIDER: groq
+  GROQ_MODEL: ${{ vars.GROQ_MODEL || 'openai/gpt-oss-120b' }}
+  GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+  PYTHONIOENCODING: utf-8
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+
+      - name: Reprise du travail d'une génération précédente (quota épuisé)
+        run: |
+          if git ls-remote --exit-code --heads origin "$BRANCH" > /dev/null; then
+            git fetch origin "$BRANCH"
+            git checkout "origin/$BRANCH" -- tests/ reports/ || true
+            echo "Progression reprise depuis la branche $BRANCH"
+          fi
+
+      - name: Étape 1 forcée (optionnel)
+        if: inputs.force != ''
+        run: |
+          set +e
+          python pipeline/generate_testcases.py ${{ inputs.force }}
+          code=$?
+          [ $code -eq 0 ] || [ $code -eq 75 ] || exit $code
+
+      - name: Pipeline complet
+        id: pipeline
+        run: |
+          set +e
+          python pipeline/run_all.py
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          if [ $code -eq 75 ]; then
+            echo "::warning::Quota LLM épuisé : relancez ce workflow plus tard, il reprendra où il s'est arrêté."
+            { echo "## ⏸️ Génération partielle (quota LLM épuisé)"; echo;
+              echo "Relancez le workflow **generate-tests** : il reprend la progression de cette branche."; } > "$RUNNER_TEMP/body.md"
+          else
+            cp reports/summary.md "$RUNNER_TEMP/body.md"
+          fi
+
+      - name: Pull request avec les tests générés
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: ${{ env.BRANCH }}
+          title: ${{ steps.pipeline.outputs.code == '75' && '[partiel] Tests générés par le LLM' || 'Tests générés par le LLM' }}
+          commit-message: "Tests générés par le LLM (run ${{ github.run_number }})"
+          body-path: ${{ runner.temp }}/body.md
+          add-paths: |
+            tests/testcases.json
+            tests/testcases_state.json
+            tests/generated/**
+            reports/*.json
+            reports/summary.md
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reports
+          path: reports/
+
+      - name: Échec si des tests échouent sur l'application saine
+        if: steps.pipeline.outputs.code == '1'
+        run: exit 1

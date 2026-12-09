@@ -1,4 +1,4 @@
-import json, re, sys
+import hashlib, json, re, sys
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -14,7 +14,8 @@ import llm                    # fournisseur et modèle : voir .env (LLM_PROVIDER
 MODEL = f"{llm.PROVIDER}:{llm.MODEL}"
 LOG = ROOT / "prompts" / "prompt_log.jsonl"
 OUT = ROOT / "tests" / "testcases.json"
-PARTIAL = ROOT / "tests" / "testcases.partial.json"  # progression, supprimé à la fin
+STATE = ROOT / "tests" / "testcases_state.json"  # cas par exigence + empreinte : reprise et incrémental
+QUOTA_EXIT = 75   # code de sortie « quota épuisé, relancer plus tard » (lu par run_all.py)
 MAX_REPAIRS = 2
 
 CASE = {
@@ -129,43 +130,106 @@ def cases_for(req: dict, template: str, openapi: str, context: str) -> list[dict
     sys.exit(f"{req['id']} : échec après {MAX_REPAIRS} réparations")
 
 
+def req_hash(req: dict) -> str:
+    """Empreinte d'une exigence (sans le champ bug) : si elle change, ses cas sont régénérés."""
+    return hashlib.sha256(json.dumps(req, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
+
+
+def load_state(reqs: list[dict]) -> dict:
+    """État par exigence : {req_id: {"hash", "model", "cases" (avec leurs ids TC-xxx)}}.
+
+    Premier lancement avec un testcases.json existant : on l'adopte tel quel (considéré à jour).
+    """
+    if STATE.exists():
+        return json.loads(STATE.read_text(encoding="utf-8"))
+    if not OUT.exists():
+        return {}
+    cases = json.loads(OUT.read_text(encoding="utf-8"))
+    state = {}
+    for req in reqs:
+        mine = [c for c in cases if c["req_id"] == req["id"]]
+        if mine:
+            state[req["id"]] = {"hash": req_hash(shown(req)), "model": "existant (avant suivi)",
+                                "cases": mine}
+    print(f"Adoption de {OUT.name} existant : {len(state)} exigence(s) considérée(s) à jour")
+    return state
+
+
+def shown(req: dict) -> dict:
+    return {k: v for k, v in req.items() if k != "bug"}   # ne pas révéler les bugs à l'IA
+
+
+def assign_ids(req_id: str, cases: list[dict], old: list[dict], state: dict) -> list[dict]:
+    """Ids stables : l'exigence réutilise ses anciens ids, les cas en plus prennent des ids neufs.
+
+    Les ids des autres exigences ne bougent donc jamais, et leurs scripts (étape 2) non plus.
+    """
+    free = sorted(c["id"] for c in old)
+    used = {c["id"] for e in state.values() for c in e["cases"]}
+    nxt = max((int(i.split("-")[1]) for i in used), default=0) + 1
+    out = []
+    for case in cases:
+        case = {k: v for k, v in case.items() if k not in ("id", "req_id")}  # ceux du LLM sont ignorés
+        if free:
+            tc_id = free.pop(0)
+        else:
+            tc_id, nxt = f"TC-{nxt:03d}", nxt + 1
+        out.append({"id": tc_id, "req_id": req_id, **case})
+    return out
+
+
 def main():
+    """Génère les cas de test des exigences nouvelles ou modifiées (les autres sont gardées).
+
+    python pipeline/generate_testcases.py              exigences nouvelles ou modifiées
+    python pipeline/generate_testcases.py REQ-003      force cette exigence
+    python pipeline/generate_testcases.py --all        tout régénérer
+    """
     reqs = yaml.safe_load((ROOT / "requirements" / "requirements.yaml").read_text(encoding="utf-8"))["requirements"]
-    #list of dict
     template = (ROOT / "prompts" / "01_generate_testcases.md").read_text(encoding="utf-8")
     openapi = llm.compact_openapi(app.openapi())
+
+    args = sys.argv[1:]
+    force_all = "--all" in args
+    forced = {a for a in args if a != "--all"}
+    unknown = forced - {r["id"] for r in reqs}
+    if unknown:
+        sys.exit(f"Exigence(s) inconnue(s) : {sorted(unknown)}")
 
     # toutes les exigences en contexte (id, titre, acceptation), sans les bugs
     context = "\n".join(f"- {r['id']} {r['title']} : {r['acceptance']}" for r in reqs)
 
-    # reprise : les exigences déjà générées lors d'un essai interrompu sont conservées
-    done = json.loads(PARTIAL.read_text(encoding="utf-8")) if PARTIAL.exists() else {}
-    if done:
-        print(f"Reprise : {len(done)} exigence(s) déjà générée(s) ({PARTIAL.name})")
+    state = load_state(reqs)
+    state = {k: v for k, v in state.items() if k in {r["id"] for r in reqs}}  # exigences supprimées
 
+    def save():
+        STATE.write_text(json.dumps(state, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    redone = []
     for req in reqs:
-        if req["id"] in done:
-            continue
-        shown = {k: v for k, v in req.items() if k != "bug"}   # ne pas révéler les bugs à l'IA
+        entry = state.get(req["id"])
+        if entry and entry["hash"] == req_hash(shown(req)) and not force_all and req["id"] not in forced:
+            continue                                     # inchangée : cas gardés, ids gardés
         try:
-            done[req["id"]] = {"model": MODEL, "cases": cases_for(shown, template, openapi, context)}
+            cases = cases_for(shown(req), template, openapi, context)
         except llm.RateLimited as e:
-            sys.exit(f"{req['id']} : {e}")
-        PARTIAL.write_text(json.dumps(done, indent=2, ensure_ascii=False), encoding="utf-8")
+            save()
+            print(f"{req['id']} : {e}")
+            sys.exit(QUOTA_EXIT)
+        old = entry["cases"] if entry else []
+        state[req["id"]] = {"hash": req_hash(shown(req)), "model": MODEL,
+                            "cases": assign_ids(req["id"], cases, old, state)}
+        save()
+        redone.append(req["id"])
         print(f"{req['id']} : OK")
 
-    # numérotation globale par le script : l'id et le req_id du LLM sont ignorés
-    all_cases, n = [], 0
-    for req in reqs:
-        for case in done[req["id"]]["cases"]:
-            n += 1
-            case = {k: v for k, v in case.items() if k not in ("id", "req_id")}
-            all_cases.append({"id": f"TC-{n:03d}", "req_id": req["id"], **case})
-
+    save()
+    all_cases = [c for req in reqs for c in state.get(req["id"], {}).get("cases", [])]
     OUT.write_text(json.dumps(all_cases, indent=2, ensure_ascii=False), encoding="utf-8")
-    PARTIAL.unlink()
-    models = sorted({d["model"] for d in done.values()})
-    print(f"{len(all_cases)} cas de test écrits dans {OUT} (modèle(s) : {', '.join(models)})")
+    models = sorted({state[r]["model"] for r in state})
+    print(f"{len(all_cases)} cas de test dans {OUT.name} : {len(redone)} exigence(s) (re)générée(s)"
+          f"{' ' + ', '.join(redone) if redone else ''}, {len(reqs) - len(redone)} inchangée(s) "
+          f"(modèle(s) : {', '.join(models)})")
 
 
 if __name__ == "__main__":

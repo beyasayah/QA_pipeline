@@ -1,4 +1,5 @@
 name: ci
+# Vérifie les tests déjà générés (sans LLM) : application saine, bugs injectés, mutation, rapport.
 on: [push, pull_request, workflow_dispatch]
 
 jobs:
@@ -12,23 +13,14 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
 
-      - name: Tests sur l'application saine
-        run: |
-          mkdir -p reports
-          python -m pytest tests/generated -q --junitxml=reports/junit.xml --cov=sut --cov-report=term
+      - name: Tests, bugs injectés, mutation testing, rapport
+        run: python pipeline/run_all.py --skip-generation
+        env:
+          PYTHONIOENCODING: utf-8
 
-      - name: Détection des bugs injectés
-        run: |
-          for b in email_validation overlap_boundary max_duration quota delete_authz capacity; do
-            if SUT_BUGS=$b python -m pytest tests/generated -q -p no:cacheprovider > /dev/null 2>&1; then
-              echo "$b : NON détecté"
-            else
-              echo "$b : détecté"
-            fi
-          done
-
-      - name: Mutation testing
-        run: python scripts/run_mutation.py
+      - name: Rapport dans le résumé du job
+        if: always()
+        run: cat reports/summary.md >> "$GITHUB_STEP_SUMMARY" || true
 
       - uses: actions/upload-artifact@v4
         if: always()

@@ -93,6 +93,7 @@ def main():
         PROGRESS.parent.mkdir(exist_ok=True)
         PROGRESS.write_text(json.dumps(progress, indent=2, ensure_ascii=False), encoding="utf-8")
 
+    stopped = False
     try:
         for req_id, tcs in sorted(by_req.items()):
             path = OUT_DIR / f"test_{req_id.lower().replace('-', '_')}.py"
@@ -115,6 +116,7 @@ def main():
     except llm.RateLimited as e:
         print(f"\nArrêt : {e}")
         print("Relancez la même commande pour reprendre (progression dans reports/scripts_progress.json).")
+        stopped = True
 
     # métriques sur l'ensemble des exigences traitées jusqu'ici
     done = [progress[r] for r in sorted(progress) if "repair" in progress[r]]
@@ -128,6 +130,8 @@ def main():
              "rate_final": round(final / max(total, 1), 3)}
     repairs = [e["repair"] for e in done if e["repair"]]
     print(json.dumps(repair_tests.write_reports(repairs, rates), indent=2, ensure_ascii=False))
+    if stopped:
+        sys.exit(75)   # quota épuisé : run_all.py s'arrête et propose de relancer
 
 
 if __name__ == "__main__":

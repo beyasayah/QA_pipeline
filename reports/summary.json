@@ -1,0 +1,91 @@
+{
+  "date": "2026-12-09T18:51:44",
+  "testcases": {
+    "total": 62,
+    "requirements": 23,
+    "by_type": {
+      "nominal": 27,
+      "negatif": 29,
+      "limite": 6
+    },
+    "models": [
+      "groq:qwen/qwen3.8-27b"
+    ]
+  },
+  "scripts": {
+    "model": [
+      "groq:openai/gpt-oss-120b",
+      "groq:openai/gpt-oss-20b",
+      "groq:qwen/qwen3.8-27b"
+    ],
+    "scripts": 23,
+    "executable_first_try": 23,
+    "executable_final": 23,
+    "rate_first_try": 1.0,
+    "rate_final": 1.0,
+    "scripts_expected": 23,
+    "repair_model": "groq:openai/gpt-oss-120b",
+    "tests_total": 62,
+    "tests_pass_before_repair": 59,
+    "tests_pass_after_repair": 62,
+    "tests_still_failing": 0,
+    "failures_script": 0,
+    "failures_testcase": 0,
+    "failures_unknown": 0,
+    "repair_rounds": 1,
+    "repairs_rejected": 0
+  },
+  "tests": {
+    "total": 62,
+    "passed": 62,
+    "failed": [],
+    "skipped": 0,
+    "coverage": 95.7
+  },
+  "bugs": [
+    {
+      "bug": "email_validation",
+      "req_id": "REQ-002",
+      "detected": true,
+      "failed_tests": 2,
+      "failed_in_target_req": 2
+    },
+    {
+      "bug": "max_duration",
+      "req_id": "REQ-014",
+      "detected": true,
+      "failed_tests": 1,
+      "failed_in_target_req": 1
+    },
+    {
+      "bug": "overlap_boundary",
+      "req_id": "REQ-017",
+      "detected": true,
+      "failed_tests": 3,
+      "failed_in_target_req": 2
+    },
+    {
+      "bug": "capacity",
+      "req_id": "REQ-019",
+      "detected": true,
+      "failed_tests": 1,
+      "failed_in_target_req": 1
+    },
+    {
+      "bug": "quota",
+      "req_id": "REQ-020",
+      "detected": true,
+      "failed_tests": 1,
+      "failed_in_target_req": 1
+    },
+    {
+      "bug": "delete_authz",
+      "req_id": "REQ-022",
+      "detected": true,
+      "failed_tests": 2,
+      "failed_in_target_req": 1
+    }
+  ],
+  "mutation": null,
+  "kiwi": null
+}

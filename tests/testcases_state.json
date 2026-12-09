@@ -1,0 +1,1015 @@
+{
+  "REQ-001": {
+    "hash": "49112b19e722f96c",
+    "model": "groq:qwen/qwen3.8-27b",
+    "cases": [
+      {
+        "id": "TC-001",
+        "req_id": "REQ-001",
+        "title": "Création d'un utilisateur avec rôle par défaut",
+        "type": "nominal",
+        "preconditions": [],
+        "steps": [
+          "POST /users avec le corps {\"name\": \"Alice\", \"email\": \"alice@example.com\"}"
+        ],
+        "expected": "201, id, name = Alice, email = alice@example.com, role = user"
+      },
+      {
+        "id": "TC-002",
+        "req_id": "REQ-001",
+        "title": "Création d'un utilisateur avec rôle admin",
+        "type": "nominal",
+        "preconditions": [],
+        "steps": [
+          "POST /users avec le corps {\"name\": \"Zoé\", \"email\": \"zoe@example.com\", \"role\": \"admin\"}"
+        ],
+        "expected": "201, id, name = Zoé, email = zoe@example.com, role = admin"
+      }
+    ]
+  },
+  "REQ-002": {
+    "hash": "5a87dbad1b7d61f5",
+    "model": "groq:qwen/qwen3.8-27b",
+    "cases": [
+      {
+        "id": "TC-003",
+        "req_id": "REQ-002",
+        "title": "Création d'utilisateur avec email valide",
+        "type": "nominal",
+        "preconditions": [],
+        "steps": [
+          "POST /users avec corps {\"name\": \"Alice\", \"email\": \"a@b.c\"}"
+        ],
+        "expected": "201, id, name, email, role"
+      },
+      {
+        "id": "TC-004",
+        "req_id": "REQ-002",
+        "title": "Création d'utilisateur avec email sans extension",
+        "type": "negatif",
+        "preconditions": [],
+        "steps": [
+          "POST /users avec corps {\"name\": \"Bob\", \"email\": \"a@b\"}"
+        ],
+        "expected": "422"
+      },
+      {
+        "id": "TC-005",
+        "req_id": "REQ-002",
+        "title": "Création d'utilisateur avec email sans @",
+        "type": "negatif",
+        "preconditions": [],
+        "steps": [
+          "POST /users avec corps {\"name\": \"Charlie\", \"email\": \"abc\"}"
+        ],
+        "expected": "422"
+      }
+    ]
+  },
+  "REQ-003": {
+    "hash": "d66cca56e1d1421e",
+    "model": "groq:qwen/qwen3.8-27b",
+    "cases": [
+      {
+        "id": "TC-006",
+        "req_id": "REQ-003",
+        "title": "Création d'un utilisateur avec un email valide",
+        "type": "nominal",
+        "preconditions": [],
+        "steps": [
+          "POST /users avec le corps {\"name\": \"Alice\", \"email\": \"alice@example.com\"}"
+        ],
+        "expected": "201, id, name = Alice, email = alice@example.com, role = user"
+      },
+      {
+        "id": "TC-007",
+        "req_id": "REQ-003",
+        "title": "Création d'un utilisateur avec un email déjà existant",
+        "type": "negatif",
+        "preconditions": [
+          "utilisateur Alice créé avec l'email alice@example.com"
+        ],
+        "steps": [
+          "POST /users avec le corps {\"name\": \"Bob\", \"email\": \"alice@example.com\"}"
+        ],
+        "expected": "409"
+      },
+      {
+        "id": "TC-008",
+        "req_id": "REQ-003",
+        "title": "Création d'un utilisateur avec un email existant mais en casse différente",
+        "type": "negatif",
+        "preconditions": [
+          "utilisateur Alice créé avec l'email alice@example.com"
+        ],
+        "steps": [
+          "POST /users avec le corps {\"name\": \"Bob\", \"email\": \"ALICE@EXAMPLE.COM\"}"
+        ],
+        "expected": "409"
+      }
+    ]
+  },
+  "REQ-004": {
+    "hash": "8cc0d05105d30e98",
+    "model": "groq:qwen/qwen3.8-27b",
+    "cases": [
+      {
+        "id": "TC-009",
+        "req_id": "REQ-004",
+        "title": "Création d'utilisateur avec nom de 1 caractère",
+        "type": "limite",
+        "preconditions": [],
+        "steps": [
+          "POST /users avec corps {\"name\": \"A\", \"email\": \"a@b.c\"}"
+        ],
+        "expected": "201, id, name = \"A\", email = \"a@b.c\""
+      },
+      {
+        "id": "TC-010",
+        "req_id": "REQ-004",
+        "title": "Création d'utilisateur avec nom de 100 caractères",
+        "type": "limite",
+        "preconditions": [],
+        "steps": [
+          "POST /users avec corps {\"name\": \"A\" répété 100 fois, \"email\": \"b@b.c\"}"
+        ],
+        "expected": "201, id, name = \"A\" répété 100 fois, email = \"b@b.c\""
+      },
+      {
+        "id": "TC-011",
+        "req_id": "REQ-004",
+        "title": "Création d'utilisateur avec nom vide",
+        "type": "negatif",
+        "preconditions": [],
+        "steps": [
+          "POST /users avec corps {\"name\": \"\", \"email\": \"c@b.c\"}"
+        ],
+        "expected": "422"
+      },
+      {
+        "id": "TC-012",
+        "req_id": "REQ-004",
+        "title": "Création d'utilisateur avec nom de 101 caractères",
+        "type": "negatif",
+        "preconditions": [],
+        "steps": [
+          "POST /users avec corps {\"name\": \"A\" répété 101 fois, \"email\": \"d@b.c\"}"
+        ],
+        "expected": "422"
+      }
+    ]
+  },
+  "REQ-005": {
+    "hash": "4bf51f06ae37580a",
+    "model": "groq:qwen/qwen3.8-27b",
+    "cases": [
+      {
+        "id": "TC-013",
+        "req_id": "REQ-005",
+        "title": "Consultation d'un utilisateur existant",
+        "type": "nominal",
+        "preconditions": [
+          "utilisateur Alice"
+        ],
+        "steps": [
+          "GET /users/{alice.id}"
+        ],
+        "expected": "200, id = {alice.id}, name = Alice, email = alice@example.com, role = user"
+      },
+      {
+        "id": "TC-014",
+        "req_id": "REQ-005",
+        "title": "Consultation d'un utilisateur inconnu",
+        "type": "negatif",
+        "preconditions": [],
+        "steps": [
+          "GET /users/9999"
+        ],
+        "expected": "404"
+      }
+    ]
+  },
+  "REQ-006": {
+    "hash": "eb4555469cb83264",
+    "model": "groq:qwen/qwen3.8-27b",
+    "cases": [
+      {
+        "id": "TC-015",
+        "req_id": "REQ-006",
+        "title": "Création de salle sans en-tête d'authentification",
+        "type": "negatif",
+        "preconditions": [
+          "admin Zoé"
+        ],
+        "steps": [
+          "POST /rooms, corps {\"name\": \"Salle Test\", \"capacity\": 10}"
+        ],
+        "expected": "401"
+      },
+      {
+        "id": "TC-016",
+        "req_id": "REQ-006",
+        "title": "Création de salle avec identifiant inconnu",
+        "type": "negatif",
+        "preconditions": [
+          "admin Zoé"
+        ],
+        "steps": [
+          "POST /rooms, X-User-Id: 9999, corps {\"name\": \"Salle Test\", \"capacity\": 10}"
+        ],
+        "expected": "401"
+      },
+      {
+        "id": "TC-017",
+        "req_id": "REQ-006",
+        "title": "Création de salle avec authentification valide",
+        "type": "nominal",
+        "preconditions": [
+          "admin Zoé"
+        ],
+        "steps": [
+          "POST /rooms, X-User-Id: {zoe.id}, corps {\"name\": \"Salle Test\", \"capacity\": 10}"
+        ],
+        "expected": "201, id, name = Salle Test, capacity = 10"
+      }
+    ]
+  },
+  "REQ-007": {
+    "hash": "7a15a716f28d8aa6",
+    "model": "groq:qwen/qwen3.8-27b",
+    "cases": [
+      {
+        "id": "TC-018",
+        "req_id": "REQ-007",
+        "title": "Création de salle par un administrateur",
+        "type": "nominal",
+        "preconditions": [
+          "admin Zoé"
+        ],
+        "steps": [
+          "POST /rooms, X-User-Id: {zoe.id}, corps {\"name\": \"Salle Admin\", \"capacity\": 10}"
+        ],
+        "expected": "201, id, name = Salle Admin, capacity = 10"
+      },
+      {
+        "id": "TC-019",
+        "req_id": "REQ-007",
+        "title": "Création de salle par un utilisateur simple",
+        "type": "negatif",
+        "preconditions": [
+          "utilisateur Alice"
+        ],
+        "steps": [
+          "POST /rooms, X-User-Id: {alice.id}, corps {\"name\": \"Salle Interdite\", \"capacity\": 10}"
+        ],
+        "expected": "403"
+      }
+    ]
+  },
+  "REQ-008": {
+    "hash": "e60550265236f6ec",
+    "model": "groq:qwen/qwen3.8-27b",
+    "cases": [
+      {
+        "id": "TC-020",
+        "req_id": "REQ-008",
+        "title": "Création de salle avec capacité minimale",
+        "type": "limite",
+        "preconditions": [
+          "admin Zoé"
+        ],
+        "steps": [
+          "POST /rooms, X-User-Id: {zoe.id}, corps {\"name\": \"Salle Min\", \"capacity\": 1}"
+        ],
+        "expected": "201, id, name = Salle Min, capacity = 1"
+      },
+      {
+        "id": "TC-021",
+        "req_id": "REQ-008",
+        "title": "Création de salle avec capacité maximale",
+        "type": "limite",
+        "preconditions": [
+          "admin Zoé"
+        ],
+        "steps": [
+          "POST /rooms, X-User-Id: {zoe.id}, corps {\"name\": \"Salle Max\", \"capacity\": 500}"
+        ],
+        "expected": "201, id, name = Salle Max, capacity = 500"
+      },
+      {
+        "id": "TC-022",
+        "req_id": "REQ-008",
+        "title": "Création de salle avec capacité nulle",
+        "type": "negatif",
+        "preconditions": [
+          "admin Zoé"
+        ],
+        "steps": [
+          "POST /rooms, X-User-Id: {zoe.id}, corps {\"name\": \"Salle Nulle\", \"capacity\": 0}"
+        ],
+        "expected": "422"
+      },
+      {
+        "id": "TC-023",
+        "req_id": "REQ-008",
+        "title": "Création de salle avec capacité négative",
+        "type": "negatif",
+        "preconditions": [
+          "admin Zoé"
+        ],
+        "steps": [
+          "POST /rooms, X-User-Id: {zoe.id}, corps {\"name\": \"Salle Négative\", \"capacity\": -1}"
+        ],
+        "expected": "422"
+      }
+    ]
+  },
+  "REQ-009": {
+    "hash": "706ae4ae0c82c3f1",
+    "model": "groq:qwen/qwen3.8-27b",
+    "cases": [
+      {
+        "id": "TC-024",
+        "req_id": "REQ-009",
+        "title": "Création de deux salles avec des noms distincts",
+        "type": "nominal",
+        "preconditions": [
+          "admin Zoé"
+        ],
+        "steps": [
+          "POST /rooms, X-User-Id: {zoé.id}, corps {\"name\": \"Salle A\", \"capacity\": 10}",
+          "POST /rooms, X-User-Id: {zoé.id}, corps {\"name\": \"Salle B\", \"capacity\": 10}"
+        ],
+        "expected": "201 pour les deux requêtes, avec des id distincts"
+      },
+      {
+        "id": "TC-025",
+        "req_id": "REQ-009",
+        "title": "Création d'une salle avec un nom identique en casse différente",
+        "type": "negatif",
+        "preconditions": [
+          "admin Zoé",
+          "salle S1 créée par Zoé avec le nom \"Salle A\""
+        ],
+        "steps": [
+          "POST /rooms, X-User-Id: {zoé.id}, corps {\"name\": \"salle a\", \"capacity\": 10}"
+        ],
+        "expected": "409"
+      },
+      {
+        "id": "TC-026",
+        "req_id": "REQ-009",
+        "title": "Création d'une salle avec un nom identique en casse identique",
+        "type": "negatif",
+        "preconditions": [
+          "admin Zoé",
+          "salle S1 créée par Zoé avec le nom \"Salle A\""
+        ],
+        "steps": [
+          "POST /rooms, X-User-Id: {zoé.id}, corps {\"name\": \"Salle A\", \"capacity\": 10}"
+        ],
+        "expected": "409"
+      }
+    ]
+  },
+  "REQ-010": {
+    "hash": "2afb87138b10ace2",
+    "model": "groq:qwen/qwen3.8-27b",
+    "cases": [
+      {
+        "id": "TC-027",
+        "req_id": "REQ-010",
+        "title": "Liste des salles existantes",
+        "type": "nominal",
+        "preconditions": [
+          "admin Zoé",
+          "salle S1 créée par Zoé",
+          "salle S2 créée par Zoé"
+        ],
+        "steps": [
+          "GET /rooms"
+        ],
+        "expected": "200, liste contenant {S1.id} et {S2.id}"
+      },
+      {
+        "id": "TC-028",
+        "req_id": "REQ-010",
+        "title": "Consultation d'une salle existante",
+        "type": "nominal",
+        "preconditions": [
+          "admin Zoé",
+          "salle S1 créée par Zoé"
+        ],
+        "steps": [
+          "GET /rooms/{S1.id}"
+        ],
+        "expected": "200, id = {S1.id}"
+      },
+      {
+        "id": "TC-029",
+        "req_id": "REQ-010",
+        "title": "Consultation d'une salle inexistante",
+        "type": "negatif",
+        "preconditions": [],
+        "steps": [
+          "GET /rooms/9999"
+        ],
+        "expected": "404"
+      }
+    ]
+  },
+  "REQ-011": {
+    "hash": "d2a39e997e2cf8d2",
+    "model": "groq:qwen/qwen3.8-27b",
+    "cases": [
+      {
+        "id": "TC-030",
+        "req_id": "REQ-011",
+        "title": "Création d'une réservation valide",
+        "type": "nominal",
+        "preconditions": [
+          "utilisateur Alice",
+          "salle S1 créée par un admin"
+        ],
+        "steps": [
+          "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S1.id}, \"start\": \"T\", \"end\": \"T + 2 h\", \"attendees\": 5}"
+        ],
+        "expected": "201, id, room_id = {S1.id}, user_id = {alice.id}, start, end, attendees = 5"
+      },
+      {
+        "id": "TC-031",
+        "req_id": "REQ-011",
+        "title": "Création de réservation avec 1 participant",
+        "type": "limite",
+        "preconditions": [
+          "utilisateur Bob",
+          "salle S2 créée par un admin"
+        ],
+        "steps": [
+          "POST /bookings, X-User-Id: {bob.id}, corps {\"room_id\": {S2.id}, \"start\": \"T\", \"end\": \"T + 1 h\", \"attendees\": 1}"
+        ],
+        "expected": "201, id, room_id = {S2.id}, user_id = {bob.id}, start, end, attendees = 1"
+      },
+      {
+        "id": "TC-032",
+        "req_id": "REQ-011",
+        "title": "Création de réservation sans authentification",
+        "type": "negatif",
+        "preconditions": [
+          "salle S1 créée par un admin"
+        ],
+        "steps": [
+          "POST /bookings, corps {\"room_id\": {S1.id}, \"start\": \"T\", \"end\": \"T + 2 h\", \"attendees\": 5}"
+        ],
+        "expected": "401"
+      }
+    ]
+  },
+  "REQ-012": {
+    "hash": "357f51b9a835db28",
+    "model": "groq:qwen/qwen3.8-27b",
+    "cases": [
+      {
+        "id": "TC-033",
+        "req_id": "REQ-012",
+        "title": "Création de réservation avec une salle existante",
+        "type": "nominal",
+        "preconditions": [
+          "utilisateur Alice",
+          "salle S1 créée par un admin"
+        ],
+        "steps": [
+          "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S1.id}, \"start\": \"T\", \"end\": \"T + 1 h\"}"
+        ],
+        "expected": "201, id, room_id = {S1.id}, user_id = {alice.id}"
+      },
+      {
+        "id": "TC-034",
+        "req_id": "REQ-012",
+        "title": "Création de réservation avec une salle inexistante",
+        "type": "negatif",
+        "preconditions": [
+          "utilisateur Alice"
+        ],
+        "steps": [
+          "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": 9999, \"start\": \"T\", \"end\": \"T + 1 h\"}"
+        ],
+        "expected": "404"
+      }
+    ]
+  },
+  "REQ-013": {
+    "hash": "0bb30438546a3284",
+    "model": "groq:qwen/qwen3.8-27b",
+    "cases": [
+      {
+        "id": "TC-035",
+        "req_id": "REQ-013",
+        "title": "Réservation avec fin strictement postérieure au début",
+        "type": "nominal",
+        "preconditions": [
+          "admin Zoé",
+          "utilisateur Alice",
+          "salle S1 créée par Zoé"
+        ],
+        "steps": [
+          "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S1.id}, \"start\": \"T\", \"end\": \"T + 1 h\"}"
+        ],
+        "expected": "201, id, room_id = {S1.id}, user_id = {alice.id}, start, end, attendees"
+      },
+      {
+        "id": "TC-036",
+        "req_id": "REQ-013",
+        "title": "Réservation avec fin égale au début",
+        "type": "negatif",
+        "preconditions": [
+          "admin Zoé",
+          "utilisateur Alice",
+          "salle S1 créée par Zoé"
+        ],
+        "steps": [
+          "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S1.id}, \"start\": \"T\", \"end\": \"T\"}"
+        ],
+        "expected": "422"
+      },
+      {
+        "id": "TC-037",
+        "req_id": "REQ-013",
+        "title": "Réservation avec fin antérieure au début",
+        "type": "negatif",
+        "preconditions": [
+          "admin Zoé",
+          "utilisateur Alice",
+          "salle S1 créée par Zoé"
+        ],
+        "steps": [
+          "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S1.id}, \"start\": \"T + 1 h\", \"end\": \"T\"}"
+        ],
+        "expected": "422"
+      }
+    ]
+  },
+  "REQ-014": {
+    "hash": "7773115670cfe36e",
+    "model": "groq:qwen/qwen3.8-27b",
+    "cases": [
+      {
+        "id": "TC-038",
+        "req_id": "REQ-014",
+        "title": "Réservation de 4 heures exactement",
+        "type": "limite",
+        "preconditions": [
+          "admin Zoé",
+          "utilisateur Alice",
+          "salle S1 créée par Zoé"
+        ],
+        "steps": [
+          "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S1.id}, \"start\": \"T\", \"end\": \"T + 4 h\"}"
+        ],
+        "expected": "201, id, room_id = {S1.id}, user_id = {alice.id}, start = T, end = T + 4 h"
+      },
+      {
+        "id": "TC-039",
+        "req_id": "REQ-014",
+        "title": "Réservation de 4 heures et 1 minute",
+        "type": "negatif",
+        "preconditions": [
+          "admin Zoé",
+          "utilisateur Alice",
+          "salle S1 créée par Zoé"
+        ],
+        "steps": [
+          "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S1.id}, \"start\": \"T\", \"end\": \"T + 4 h 01 min\"}"
+        ],
+        "expected": "422"
+      }
+    ]
+  },
+  "REQ-015": {
+    "hash": "6ddc0c3651d49bb8",
+    "model": "groq:qwen/qwen3.8-27b",
+    "cases": [
+      {
+        "id": "TC-040",
+        "req_id": "REQ-015",
+        "title": "Réservation avec début dans le passé",
+        "type": "negatif",
+        "preconditions": [
+          "admin Zoé",
+          "utilisateur Alice",
+          "salle S1 créée par Zoé"
+        ],
+        "steps": [
+          "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S1.id}, \"start\": \"T - 2 jours\", \"end\": \"T - 2 jours + 1 h\"}"
+        ],
+        "expected": "422"
+      },
+      {
+        "id": "TC-041",
+        "req_id": "REQ-015",
+        "title": "Réservation avec début futur",
+        "type": "nominal",
+        "preconditions": [
+          "admin Zoé",
+          "utilisateur Alice",
+          "salle S1 créée par Zoé"
+        ],
+        "steps": [
+          "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S1.id}, \"start\": \"T\", \"end\": \"T + 1 h\"}"
+        ],
+        "expected": "201, id, room_id = {S1.id}, user_id = {alice.id}, start, end, attendees"
+      }
+    ]
+  },
+  "REQ-016": {
+    "hash": "145ff7bedb83ae2f",
+    "model": "groq:qwen/qwen3.8-27b",
+    "cases": [
+      {
+        "id": "TC-042",
+        "req_id": "REQ-016",
+        "title": "Chevauchement partiel d'une réservation existante",
+        "type": "negatif",
+        "preconditions": [
+          "admin Zoé",
+          "utilisateur Alice",
+          "salle S1 créée par Zoé",
+          "resa1 : Alice réserve S1 de T à T + 2 h"
+        ],
+        "steps": [
+          "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S1.id}, \"start\": \"T + 1 h\", \"end\": \"T + 3 h\"}"
+        ],
+        "expected": "409"
+      },
+      {
+        "id": "TC-043",
+        "req_id": "REQ-016",
+        "title": "Chevauchement total d'une réservation existante",
+        "type": "negatif",
+        "preconditions": [
+          "admin Zoé",
+          "utilisateur Alice",
+          "salle S1 créée par Zoé",
+          "resa1 : Alice réserve S1 de T à T + 2 h"
+        ],
+        "steps": [
+          "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S1.id}, \"start\": \"T + 30 min\", \"end\": \"T + 1 h 30 min\"}"
+        ],
+        "expected": "409"
+      },
+      {
+        "id": "TC-044",
+        "req_id": "REQ-016",
+        "title": "Créneau contigu à une réservation existante",
+        "type": "nominal",
+        "preconditions": [
+          "admin Zoé",
+          "utilisateur Alice",
+          "salle S1 créée par Zoé",
+          "resa1 : Alice réserve S1 de T à T + 2 h"
+        ],
+        "steps": [
+          "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S1.id}, \"start\": \"T + 2 h\", \"end\": \"T + 3 h\"}"
+        ],
+        "expected": "201, room_id = {S1.id}, start = T + 2 h, end = T + 3 h"
+      }
+    ]
+  },
+  "REQ-017": {
+    "hash": "68e27ce71d4247ad",
+    "model": "groq:qwen/qwen3.8-27b",
+    "cases": [
+      {
+        "id": "TC-045",
+        "req_id": "REQ-017",
+        "title": "Créneau contigu immédiatement après une réservation existante",
+        "type": "nominal",
+        "preconditions": [
+          "admin Zoé",
+          "utilisateur Alice",
+          "salle S1 créée par Zoé",
+          "resa1 : Alice réserve S1 de T à T + 2 h"
+        ],
+        "steps": [
+          "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S1.id}, \"start\": \"T + 2 h\", \"end\": \"T + 3 h\"}"
+        ],
+        "expected": "201, room_id = {S1.id}, start = T + 2 h, end = T + 3 h"
+      },
+      {
+        "id": "TC-046",
+        "req_id": "REQ-017",
+        "title": "Créneau contigu immédiatement avant une réservation existante",
+        "type": "nominal",
+        "preconditions": [
+          "admin Zoé",
+          "utilisateur Alice",
+          "salle S1 créée par Zoé",
+          "resa1 : Alice réserve S1 de T + 2 h à T + 4 h"
+        ],
+        "steps": [
+          "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S1.id}, \"start\": \"T\", \"end\": \"T + 2 h\"}"
+        ],
+        "expected": "201, room_id = {S1.id}, start = T, end = T + 2 h"
+      },
+      {
+        "id": "TC-047",
+        "req_id": "REQ-017",
+        "title": "Créneau qui chevauche partiellement une réservation existante",
+        "type": "negatif",
+        "preconditions": [
+          "admin Zoé",
+          "utilisateur Alice",
+          "salle S1 créée par Zoé",
+          "resa1 : Alice réserve S1 de T à T + 2 h"
+        ],
+        "steps": [
+          "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S1.id}, \"start\": \"T + 1 h\", \"end\": \"T + 3 h\"}"
+        ],
+        "expected": "409"
+      }
+    ]
+  },
+  "REQ-018": {
+    "hash": "67b10878bf128a6d",
+    "model": "groq:qwen/qwen3.8-27b",
+    "cases": [
+      {
+        "id": "TC-048",
+        "req_id": "REQ-018",
+        "title": "Réservation simultanée dans deux salles différentes",
+        "type": "nominal",
+        "preconditions": [
+          "admin Zoé",
+          "utilisateur Alice",
+          "salle S1 créée par Zoé",
+          "salle S2 créée par Zoé"
+        ],
+        "steps": [
+          "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S1.id}, \"start\": \"T\", \"end\": \"T + 2 h\"}",
+          "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S2.id}, \"start\": \"T\", \"end\": \"T + 2 h\"}"
+        ],
+        "expected": "201 pour les deux requêtes, avec room_id respectivement {S1.id} et {S2.id}"
+      },
+      {
+        "id": "TC-049",
+        "req_id": "REQ-018",
+        "title": "Chevauchement dans la même salle refusé",
+        "type": "negatif",
+        "preconditions": [
+          "admin Zoé",
+          "utilisateur Alice",
+          "salle S1 créée par Zoé",
+          "resa1 : Alice réserve S1 de T à T + 2 h"
+        ],
+        "steps": [
+          "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S1.id}, \"start\": \"T + 1 h\", \"end\": \"T + 3 h\"}"
+        ],
+        "expected": "409"
+      }
+    ]
+  },
+  "REQ-019": {
+    "hash": "7f986d8ff9a47016",
+    "model": "groq:qwen/qwen3.8-27b",
+    "cases": [
+      {
+        "id": "TC-050",
+        "req_id": "REQ-019",
+        "title": "Réservation avec nombre de participants égal à la capacité",
+        "type": "nominal",
+        "preconditions": [
+          "admin Zoé",
+          "utilisateur Alice",
+          "salle S1 créée par Zoé avec capacité 10"
+        ],
+        "steps": [
+          "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S1.id}, \"start\": \"T\", \"end\": \"T + 1 h\", \"attendees\": 10}"
+        ],
+        "expected": "201, id, room_id = {S1.id}, user_id = {alice.id}, attendees = 10"
+      },
+      {
+        "id": "TC-051",
+        "req_id": "REQ-019",
+        "title": "Réservation avec nombre de participants dépassant la capacité",
+        "type": "negatif",
+        "preconditions": [
+          "admin Zoé",
+          "utilisateur Alice",
+          "salle S1 créée par Zoé avec capacité 10"
+        ],
+        "steps": [
+          "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S1.id}, \"start\": \"T\", \"end\": \"T + 1 h\", \"attendees\": 11}"
+        ],
+        "expected": "422"
+      }
+    ]
+  },
+  "REQ-020": {
+    "hash": "9b0031a9a4679e3c",
+    "model": "groq:qwen/qwen3.8-27b",
+    "cases": [
+      {
+        "id": "TC-052",
+        "req_id": "REQ-020",
+        "title": "Création de la 3e réservation autorisée",
+        "type": "nominal",
+        "preconditions": [
+          "admin Zoé",
+          "utilisateur Alice",
+          "salle S1 créée par Zoé",
+          "resa1 : Alice réserve S1 de T à T + 1 h",
+          "resa2 : Alice réserve S1 de T + 2 h à T + 3 h"
+        ],
+        "steps": [
+          "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S1.id}, \"start\": \"T + 4 h\", \"end\": \"T + 5 h\"}"
+        ],
+        "expected": "201, id, room_id = {S1.id}, user_id = {alice.id}"
+      },
+      {
+        "id": "TC-053",
+        "req_id": "REQ-020",
+        "title": "Refus de la 4e réservation",
+        "type": "negatif",
+        "preconditions": [
+          "admin Zoé",
+          "utilisateur Alice",
+          "salle S1 créée par Zoé",
+          "resa1 : Alice réserve S1 de T à T + 1 h",
+          "resa2 : Alice réserve S1 de T + 2 h à T + 3 h",
+          "resa3 : Alice réserve S1 de T + 4 h à T + 5 h"
+        ],
+        "steps": [
+          "POST /bookings, X-User-Id: {alice.id}, corps {\"room_id\": {S1.id}, \"start\": \"T + 6 h\", \"end\": \"T + 7 h\"}"
+        ],
+        "expected": "409"
+      },
+      {
+        "id": "TC-054",
+        "req_id": "REQ-020",
+        "title": "Quota indépendant par utilisateur",
+        "type": "nominal",
+        "preconditions": [
+          "admin Zoé",
+          "utilisateur Alice",
+          "utilisateur Bob",
+          "salle S1 créée par Zoé",
+          "resa1 : Alice réserve S1 de T à T + 1 h",
+          "resa2 : Alice réserve S1 de T + 2 h à T + 3 h",
+          "resa3 : Alice réserve S1 de T + 4 h à T + 5 h"
+        ],
+        "steps": [
+          "POST /bookings, X-User-Id: {bob.id}, corps {\"room_id\": {S1.id}, \"start\": \"T + 6 h\", \"end\": \"T + 7 h\"}"
+        ],
+        "expected": "201, id, room_id = {S1.id}, user_id = {bob.id}"
+      }
+    ]
+  },
+  "REQ-021": {
+    "hash": "5be001e66a25ca16",
+    "model": "groq:qwen/qwen3.8-27b",
+    "cases": [
+      {
+        "id": "TC-055",
+        "req_id": "REQ-021",
+        "title": "Annulation par le propriétaire",
+        "type": "nominal",
+        "preconditions": [
+          "utilisateur Alice",
+          "salle S1 créée par un admin",
+          "resa1 : Alice réserve S1 de T à T + 1 h"
+        ],
+        "steps": [
+          "DELETE /bookings/{resa1.id} avec X-User-Id: {alice.id}",
+          "GET /bookings/{resa1.id}"
+        ],
+        "expected": "204 puis 404"
+      },
+      {
+        "id": "TC-056",
+        "req_id": "REQ-021",
+        "title": "Annulation par un admin",
+        "type": "nominal",
+        "preconditions": [
+          "utilisateur Alice",
+          "admin Zoé",
+          "salle S1 créée par Zoé",
+          "resa1 : Alice réserve S1 de T à T + 1 h"
+        ],
+        "steps": [
+          "DELETE /bookings/{resa1.id} avec X-User-Id: {zoé.id}",
+          "GET /bookings/{resa1.id}"
+        ],
+        "expected": "204 puis 404"
+      },
+      {
+        "id": "TC-057",
+        "req_id": "REQ-021",
+        "title": "Annulation interdite à un tiers",
+        "type": "negatif",
+        "preconditions": [
+          "utilisateur Alice",
+          "utilisateur Bob",
+          "salle S1 créée par un admin",
+          "resa1 : Alice réserve S1 de T à T + 1 h"
+        ],
+        "steps": [
+          "DELETE /bookings/{resa1.id} avec X-User-Id: {bob.id}",
+          "GET /bookings/{resa1.id}"
+        ],
+        "expected": "403 puis 200"
+      }
+    ]
+  },
+  "REQ-022": {
+    "hash": "373a49709f86639e",
+    "model": "groq:qwen/qwen3.8-27b",
+    "cases": [
+      {
+        "id": "TC-058",
+        "req_id": "REQ-022",
+        "title": "Annulation par l'admin de la réservation d'un utilisateur",
+        "type": "nominal",
+        "preconditions": [
+          "admin Zoé",
+          "utilisateur Alice",
+          "salle S1 créée par Zoé",
+          "resa1 : Alice réserve S1 de T à T + 2 h"
+        ],
+        "steps": [
+          "DELETE /bookings/{resa1.id}, X-User-Id: {zoé.id}"
+        ],
+        "expected": "204"
+      },
+      {
+        "id": "TC-059",
+        "req_id": "REQ-022",
+        "title": "Annulation par le propriétaire de sa réservation",
+        "type": "nominal",
+        "preconditions": [
+          "utilisateur Alice",
+          "salle S2 créée par un admin",
+          "resa2 : Alice réserve S2 de T à T + 2 h"
+        ],
+        "steps": [
+          "DELETE /bookings/{resa2.id}, X-User-Id: {alice.id}"
+        ],
+        "expected": "204"
+      },
+      {
+        "id": "TC-060",
+        "req_id": "REQ-022",
+        "title": "Annulation interdite à un autre utilisateur",
+        "type": "negatif",
+        "preconditions": [
+          "utilisateur Alice",
+          "utilisateur Bob",
+          "salle S3 créée par un admin",
+          "resa3 : Alice réserve S3 de T à T + 2 h"
+        ],
+        "steps": [
+          "DELETE /bookings/{resa3.id}, X-User-Id: {bob.id}",
+          "GET /bookings/{resa3.id}"
+        ],
+        "expected": "403, puis 200"
+      }
+    ]
+  },
+  "REQ-023": {
+    "hash": "8f0fe3d906809310",
+    "model": "groq:qwen/qwen3.8-27b",
+    "cases": [
+      {
+        "id": "TC-061",
+        "req_id": "REQ-023",
+        "title": "Filtrage des réservations par salle existante",
+        "type": "nominal",
+        "preconditions": [
+          "admin Zoé",
+          "utilisateur Alice",
+          "salle S1 créée par Zoé (capacité 10)",
+          "salle S2 créée par Zoé (capacité 10)",
+          "resa1 : Alice réserve S1 de T à T + 1 h",
+          "resa2 : Alice réserve S2 de T à T + 1 h"
+        ],
+        "steps": [
+          "GET /bookings?room_id={S1.id}"
+        ],
+        "expected": "200, liste contenant uniquement {resa1.id}"
+      },
+      {
+        "id": "TC-062",
+        "req_id": "REQ-023",
+        "title": "Filtrage des réservations pour une salle inconnue",
+        "type": "nominal",
+        "preconditions": [
+          "admin Zoé",
+          "salle S1 créée par Zoé (capacité 10)"
+        ],
+        "steps": [
+          "GET /bookings?room_id=9999"
+        ],
+        "expected": "200, liste vide"
+      }
+    ]
+  }
+}

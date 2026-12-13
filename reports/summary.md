@@ -1,11 +1,11 @@
-# Rapport du pipeline QA — 2026-12-13T16:13:53
+# Rapport du pipeline QA — 2026-12-13T16:43:34
 
 ## 1. Cas de test (étape 1)
 
 - **62 cas** pour **23 exigences** (nominal 27, limite 6, négatif 29)
 - Critères d'acceptation entièrement couverts : **22/23** exigences (chaque valeur et code cités dans l'acceptation est testé)
   - ⚠️ REQ-008 : non testé(s) 501
-- Modèle(s) : groq:openai/gpt-oss-120b, groq:qwen/qwen3.8-27b
+- Modèle(s) : groq:qwen/qwen3.8-27b
 
 ## 2. Scripts et agent de correction (étape 2)
 
@@ -36,6 +36,6 @@
 
 - Score : **86.7 %** (72 tués, 11 survivants)
 
-## 6. Kiwi TCMS
+## 7. Tests d'interface (Playwright)
 
-- Export réussi
+- **2/2** réussis (tests écrits à la main)

@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-13T16:13:53",
+  "date": "2026-12-13T16:43:34",
   "testcases": {
     "total": 62,
     "requirements": 23,
@@ -16,7 +16,6 @@
       ]
     },
     "models": [
-      "groq:openai/gpt-oss-120b",
       "groq:qwen/qwen3.8-27b"
     ]
   },
@@ -880,5 +879,11 @@
     ],
     "score": 86.7
   },
-  "kiwi": true
+  "kiwi": null,
+  "ui": {
+    "total": 2,
+    "passed": 2,
+    "failed": [],
+    "skipped": 0
+  }
 }

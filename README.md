@@ -30,9 +30,10 @@ La page montre la console en direct, les résultats, l'état de la CI, le rappor
 ### En ligne de commande
 
 ```
-python pipeline/run_all.py --skip-generation     tests, bugs injectés, mutation, rapport (comme la CI)
+python pipeline/run_all.py --skip-generation     tests API et interface, bugs injectés, mutation, rapport (comme la CI)
 python pipeline/run_all.py                       pipeline complet, avec génération par LLM
 python pipeline/run_all.py --no-mutation         sans mutation testing
+python pipeline/run_all.py --no-ui               sans les tests d'interface
 python pipeline/run_all.py --kiwi                avec export vers Kiwi TCMS
 python -m pytest tests/generated -v              les tests API seuls
 python -m uvicorn sut.app.main:app               l'application testée, sur http://127.0.0.1:8000
@@ -64,6 +65,7 @@ Dernier passage de référence :
 | Tests générés réussis sur l'application saine | 62/62 |
 | Tests valides avant → après l'agent de correction | 59/62 → 62/62 |
 | Scripts exécutables dès le premier essai | 23/23 |
+| Tests d'interface réussis | 2/2 |
 | Couverture du code | 95,7 % |
 | Bugs injectés détectés | 6/6 |
 | Score de mutation | 86,7 % (72/83) |
@@ -78,16 +80,19 @@ Dernier passage de référence :
 
 ## Tests d'interface
 
-Deux tests Playwright, écrits à la main et lancés à part. Démarrer l'application, puis dans un autre terminal (PowerShell) :
+Deux tests Playwright, écrits à la main, dans `tests/ui`. Le pipeline et la CI les lancent : `run_all.py` démarre
+l'application sur un port libre, puis l'arrête. Sous Windows, le navigateur est Edge. Sous Linux ou macOS, installer
+d'abord Chromium : `python -m playwright install --with-deps chromium`.
+
+Pour voir le navigateur agir, démarrer l'application, puis dans un autre terminal (PowerShell) :
 
 ```
-pip install pytest-playwright
 $env:BASE_URL = "http://127.0.0.1:8000"
-python -m pytest tests/ui -v --base-url http://127.0.0.1:8000 --browser-channel msedge
+python -m pytest tests/ui -v --base-url http://127.0.0.1:8000 --browser-channel msedge --headed --slowmo 800
 Remove-Item Env:BASE_URL
 ```
 
-Ces tests remettent à zéro les données de l'application démarrée.
+Ces tests remettent à zéro les données de l'application visée.
 
 ## Organisation
 

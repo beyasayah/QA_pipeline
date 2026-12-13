@@ -3,6 +3,7 @@ uvicorn
 httpx
 pytest
 pytest-cov
+pytest-playwright
 mutmut
 pyyaml
 jsonschema

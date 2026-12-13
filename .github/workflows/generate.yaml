@@ -63,7 +63,7 @@ jobs:
         id: pipeline
         run: |
           set +e
-          python pipeline/run_all.py
+          python pipeline/run_all.py --no-ui
           code=$?
           echo "code=$code" >> "$GITHUB_OUTPUT"
           if [ $code -eq 75 ]; then

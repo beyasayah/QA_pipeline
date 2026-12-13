@@ -61,6 +61,7 @@ async def local_only(request: Request, call_next):
 class RunOptions(BaseModel):
     generate: bool = False       # étapes LLM
     mutation: bool = True
+    ui: bool = True              # tests Playwright
     kiwi: bool = False
 
 
@@ -91,6 +92,8 @@ class Runner:
             args.append("--skip-generation")
         if not opt.mutation:
             args.append("--no-mutation")
+        if not opt.ui:
+            args.append("--no-ui")
         if opt.kiwi:
             args.append("--kiwi")
         env = {**os.environ, "PYTHONUNBUFFERED": "1", "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}

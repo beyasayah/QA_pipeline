@@ -134,11 +134,19 @@ def write_summary(tests: dict, bugs: list[dict], mutation: dict | None, kiwi: bo
     scripts = read_json(REPORTS / "scripts_metrics.json", {})
     repairs = read_json(REPORTS / "repair_report.json", [])
     types = Counter(c["type"] for c in cases)
+    sys.path.insert(0, str(ROOT / "pipeline"))
+    from generate_testcases import acceptance_gaps
+    reqs = yaml.safe_load((ROOT / "requirements" / "requirements.yaml").read_text(encoding="utf-8"))["requirements"]
+    gaps = {r["id"]: acceptance_gaps(r["acceptance"], [c for c in cases if c["req_id"] == r["id"]])
+            for r in reqs}
+    covered = sum(not g for g in gaps.values())
     detected = sum(b["detected"] for b in bugs)
 
     summary = {"date": datetime.now().isoformat(timespec="seconds"),
                "testcases": {"total": len(cases), "requirements": len({c["req_id"] for c in cases}),
                              "by_type": dict(types),
+                             "acceptance_covered": covered, "acceptance_total": len(reqs),
+                             "acceptance_gaps": {k: v for k, v in gaps.items() if v},
                              "models": sorted({e["model"] for e in state.values()})},
                "scripts": scripts, "tests": tests, "bugs": bugs, "mutation": mutation, "kiwi": kiwi}
     (REPORTS / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -148,6 +156,9 @@ def write_summary(tests: dict, bugs: list[dict], mutation: dict | None, kiwi: bo
           "## 1. Cas de test (étape 1)", "",
           f"- **{len(cases)} cas** pour **{summary['testcases']['requirements']} exigences** "
           f"(nominal {types['nominal']}, limite {types['limite']}, négatif {types['negatif']})",
+          f"- Critères d'acceptation entièrement couverts : **{covered}/{len(reqs)}** exigences "
+          f"(chaque valeur et code cités dans l'acceptation est testé)",
+          *[f"  - ⚠️ {k} : non testé(s) {', '.join(v)}" for k, v in gaps.items() if v],
           f"- Modèle(s) : {', '.join(summary['testcases']['models']) or '—'}", "",
           "## 2. Scripts et agent de correction (étape 2)", ""]
     if scripts:

@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-09T18:51:44",
+  "date": "2026-12-09T21:21:43",
   "testcases": {
     "total": 62,
     "requirements": 23,
@@ -7,6 +7,13 @@
       "nominal": 27,
       "negatif": 29,
       "limite": 6
+    },
+    "acceptance_covered": 22,
+    "acceptance_total": 23,
+    "acceptance_gaps": {
+      "REQ-008": [
+        "501"
+      ]
     },
     "models": [
       "groq:qwen/qwen3.8-27b"
@@ -86,6 +93,12 @@
       "failed_in_target_req": 1
     }
   ],
-  "mutation": null,
+  "mutation": {
+    "killed": 72,
+    "survived": 11,
+    "other": 0,
+    "score": 86.7,
+    "tool": "scripts/run_mutation.py (AST)"
+  },
   "kiwi": null
 }

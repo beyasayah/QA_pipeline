@@ -20,9 +20,10 @@ MAX_REPAIRS = 2
 
 CASE = {
     "type": "object",
-    "required": ["title", "type", "preconditions", "steps", "expected"],
+    "required": ["title", "covers", "type", "preconditions", "steps", "expected"],
     "properties": {
         "title": {"type": "string", "minLength": 5},
+        "covers": {"type": "string", "minLength": 3},   # fragment de l'acceptation vérifié par le cas
         "type": {"enum": ["nominal", "limite", "negatif"]},
         "preconditions": {"type": "array", "items": {"type": "string"}},
         "steps": {"type": "array", "minItems": 1, "items": {"type": "string"}},
@@ -41,7 +42,7 @@ CASE = {
 """
 SCHEMA = {  # objet englobant : plus fiable qu'un tableau à la racine
     "type": "object", "required": ["testcases"],
-    "properties": {"testcases": {"type": "array", "minItems": 2, "maxItems": 4, "items": CASE}},
+    "properties": {"testcases": {"type": "array", "minItems": 2, "maxItems": 6, "items": CASE}},
 }
 
 # Vérifications du CONTENU (le schéma ne vérifie que la forme) : renvoyées au LLM pour réparation.
@@ -52,10 +53,32 @@ NUMERIC_ID = re.compile(
     r"|/(?:users|rooms|bookings)/(\d+)", re.I)       # GET /users/1
 NOW = re.compile(r"\b(maintenant|aujourd'hui|now|today)\b", re.I)
 HTTP_CODE = re.compile(r"\b([1-5]\d\d)\b")
+LITERAL = re.compile(r'"([^"]+)"|(?<![\w.])(-?\d+)(?!\d)')   # "abc", 501, -1, 4 (de « 4 h 01 »)
 
 
-def content_errors(cases: list[dict]) -> list[str]:
-    errors = []
+def acceptance_gaps(acceptance: str, cases: list[dict]) -> list[str]:
+    """Valeurs et codes cités dans le critère d'acceptation qu'aucun cas ne teste.
+
+    Ex. « capacity 0, -1 ou 501 renvoie 422 » : 0, -1, 501 et 422 doivent apparaître dans les cas.
+    Le champ "covers" est ignoré : il recopie l'acceptation, ce qui ne prouve pas que la valeur est testée.
+    """
+    tested = [{k: v for k, v in c.items() if k != "covers"} for c in cases]
+    text = json.dumps(tested, ensure_ascii=False).replace('\\"', '"')
+    gaps = []
+    for quoted, number in LITERAL.findall(acceptance):
+        if number:
+            # (?<!(?<!\w)-) : le 1 de « -1 » ne compte pas pour 1, mais le 500 de « 1-500 » compte pour 500
+            found = re.search(rf"(?<![\w.])(?<!(?<!\w)-){re.escape(number)}(?!\d)", text)
+        else:
+            found = quoted in text
+        if not found and (quoted or number) not in gaps:
+            gaps.append(quoted or number)
+    return gaps
+
+
+def content_errors(cases: list[dict], acceptance: str = "") -> list[str]:
+    errors = [f"l'acceptation cite {g!r} mais aucun cas ne le teste : ajoute un cas pour cette valeur"
+              for g in acceptance_gaps(acceptance, cases)]
     for i, c in enumerate(cases, 1):
         text = json.dumps(c, ensure_ascii=False).replace('\\"', '"')
         if ABSOLUTE_DATE.search(text):
@@ -115,7 +138,7 @@ def cases_for(req: dict, template: str, openapi: str, context: str) -> list[dict
             errors = [e.message for e in Draft202012Validator(SCHEMA).iter_errors(data)][:5]
             if not errors:
                 best = data["testcases"]
-                errors = content_errors(best)[:8]
+                errors = content_errors(best, req.get("acceptance", ""))[:8]
         except json.JSONDecodeError as e:
             data, errors = None, [f"JSON invalide : {e}"]
         log(step="generate_testcases", model=MODEL, req_id=req["id"], attempt=attempt,
@@ -130,12 +153,13 @@ def cases_for(req: dict, template: str, openapi: str, context: str) -> list[dict
     sys.exit(f"{req['id']} : échec après {MAX_REPAIRS} réparations")
 
 
-def req_hash(req: dict) -> str:
-    """Empreinte d'une exigence (sans le champ bug) : si elle change, ses cas sont régénérés."""
-    return hashlib.sha256(json.dumps(req, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
+def req_hash(req: dict, template: str) -> str:
+    """Empreinte d'une exigence (sans le champ bug) et du prompt : si l'une change, ses cas sont régénérés."""
+    data = json.dumps(req, sort_keys=True, ensure_ascii=False) + template
+    return hashlib.sha256(data.encode()).hexdigest()[:16]
 
 
-def load_state(reqs: list[dict]) -> dict:
+def load_state(reqs: list[dict], template: str) -> dict:
     """État par exigence : {req_id: {"hash", "model", "cases" (avec leurs ids TC-xxx)}}.
 
     Premier lancement avec un testcases.json existant : on l'adopte tel quel (considéré à jour).
@@ -149,7 +173,7 @@ def load_state(reqs: list[dict]) -> dict:
     for req in reqs:
         mine = [c for c in cases if c["req_id"] == req["id"]]
         if mine:
-            state[req["id"]] = {"hash": req_hash(shown(req)), "model": "existant (avant suivi)",
+            state[req["id"]] = {"hash": req_hash(shown(req), template), "model": "existant (avant suivi)",
                                 "cases": mine}
     print(f"Adoption de {OUT.name} existant : {len(state)} exigence(s) considérée(s) à jour")
     return state
@@ -199,7 +223,7 @@ def main():
     # toutes les exigences en contexte (id, titre, acceptation), sans les bugs
     context = "\n".join(f"- {r['id']} {r['title']} : {r['acceptance']}" for r in reqs)
 
-    state = load_state(reqs)
+    state = load_state(reqs, template)
     state = {k: v for k, v in state.items() if k in {r["id"] for r in reqs}}  # exigences supprimées
 
     def save():
@@ -208,7 +232,7 @@ def main():
     redone = []
     for req in reqs:
         entry = state.get(req["id"])
-        if entry and entry["hash"] == req_hash(shown(req)) and not force_all and req["id"] not in forced:
+        if entry and entry["hash"] == req_hash(shown(req), template) and not force_all and req["id"] not in forced:
             continue                                     # inchangée : cas gardés, ids gardés
         try:
             cases = cases_for(shown(req), template, openapi, context)
@@ -217,7 +241,8 @@ def main():
             print(f"{req['id']} : {e}")
             sys.exit(QUOTA_EXIT)
         old = entry["cases"] if entry else []
-        state[req["id"]] = {"hash": req_hash(shown(req)), "model": MODEL,
+        state[req["id"]] = {"hash": req_hash(shown(req), template), "model": MODEL,
+                            "gaps": acceptance_gaps(req["acceptance"], cases),   # pour le rapport
                             "cases": assign_ids(req["id"], cases, old, state)}
         save()
         redone.append(req["id"])

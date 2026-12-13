@@ -54,6 +54,16 @@ SCHEMA = {
     },
 }
 SYSTEM = "Tu réponds uniquement par du JSON conforme au schéma demandé."
+"""
+{
+  "diagnostics": [
+    {"test": "test_req020_tc053_refus_de_la_4e_reservation",
+     "verdict": "script",
+     "explication": "création d'un admin via make_user provoque un conflit d'email."}
+  ],
+  "code": "from tests.conftest import future\n..."
+}
+"""
 
 
 # ----------------------------------------------------------------- outils pytest
@@ -65,9 +75,9 @@ def extract_code(text: str) -> str:
 
 def _env() -> dict:
     """Environnement de référence : SUT en mémoire, sans bug injecté."""
-    env = os.environ.copy()
-    env.pop("SUT_BUGS", None)
-    env.pop("BASE_URL", None)
+    env = os.environ.copy() #copie les variables d'environnement existantes
+    env.pop("SUT_BUGS", None) #retire la variable d'environnement SUT_BUGS si elle existe
+    env.pop("BASE_URL", None) #retire la variable d'environnement BASE_URL si elle existe
     return env
 
 
@@ -77,7 +87,8 @@ def collect_ok(path: Path) -> tuple[bool, str]:
                        capture_output=True, text=True, cwd=ROOT, env=_env())
     return p.returncode == 0, (p.stdout + p.stderr)[-2000:]
 
-
+#lance pytest
+#test reussi,test en echec.
 def run_tests(path: Path) -> tuple[list[str], dict[str, str]]:
     """Exécute le fichier sur le SUT sans bug. Renvoie (tests réussis, {test en échec: trace})."""
     fd, xml_path = tempfile.mkstemp(suffix=".xml")
@@ -105,6 +116,7 @@ def run_tests(path: Path) -> tuple[list[str], dict[str, str]]:
 
 
 # ------------------------------------------------------------------ garde-fous
+#enregistre le statuts http attendu pour chaque test (llm ne doit pas les modifier)
 def expected_codes(code: str) -> dict[str, list[int]] | None:
     """Pour chaque fonction test_*, les codes HTTP comparés à status_code (None si syntaxe invalide)."""
     try:
@@ -125,6 +137,9 @@ def expected_codes(code: str) -> dict[str, list[int]] | None:
 
 
 def guard_errors(old: str, new: str) -> list[str]:
+    #compare ancien fichier par nouveau fichier du llm
+    #decide de refuser ou accepter la correction selon les critères de garde-fous
+    #python valide, fonctions de test conservées, codes HTTP attendus conservés, pas de skip/xfail
     """Raisons de refuser la correction (liste vide = correction acceptable)."""
     before, after = expected_codes(old), expected_codes(new)
     if after is None:
@@ -152,7 +167,7 @@ def log(**fields):
         f.write(json.dumps(entry, ensure_ascii=False) + "\n")
 
 
-def _format_failures(failed: dict[str, str]) -> str:
+def _format_failures(failed: dict[str, str]) -> str: #met les erreurs de pytest dans un text pour llm
     return "\n\n".join(f"--- {name}\n{trace}" for name, trace in failed.items())[:6000]
 
 

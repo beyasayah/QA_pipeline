@@ -32,9 +32,13 @@ def ask(prompt: str) -> str:
     return llm.ask([{"role": "user", "content": prompt}])
 
 
+TEMPLATE = (ROOT / "prompts" / "02_generate_api_tests.md").read_text(encoding="utf-8")
+
+
 def fingerprint(tcs: list[dict]) -> str:
-    """Empreinte des cas de test d'une exigence : si elle change, le script est régénéré."""
-    return hashlib.sha256(json.dumps(tcs, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
+    """Empreinte des cas de test d'une exigence et du prompt 2 : si l'un change, le script est régénéré."""
+    data = json.dumps(tcs, sort_keys=True, ensure_ascii=False) + TEMPLATE
+    return hashlib.sha256(data.encode()).hexdigest()[:16]
 
 
 def generate(req_id: str, tcs: list[dict], template: str, openapi: str, path: Path) -> dict:
@@ -78,7 +82,7 @@ def main():
     ont changé, ou si elle est nommée : python pipeline/generate_scripts.py REQ-003 REQ-015
     """
     reqs, by_req, context = repair_tests.load_inputs()   # exigences, cas par exigence, contexte
-    template = (ROOT / "prompts" / "02_generate_api_tests.md").read_text(encoding="utf-8")
+    template = TEMPLATE
     openapi = llm.compact_openapi(app.openapi())
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 

@@ -1,8 +1,10 @@
-# Rapport du pipeline QA — 2026-12-09T18:51:44
+# Rapport du pipeline QA — 2026-12-09T21:21:43
 
 ## 1. Cas de test (étape 1)
 
 - **62 cas** pour **23 exigences** (nominal 27, limite 6, négatif 29)
+- Critères d'acceptation entièrement couverts : **22/23** exigences (chaque valeur et code cités dans l'acceptation est testé)
+  - ⚠️ REQ-008 : non testé(s) 501
 - Modèle(s) : groq:qwen/qwen3.8-27b
 
 ## 2. Scripts et agent de correction (étape 2)
@@ -32,4 +34,17 @@
 
 ## 5. Mutation testing
 
-- Non lancé
+- Score : **86.7 %** (72 tués, 11 survivants, sur sut/app/main.py)
+- Par opérateur : CRP 26/34, LCR 6/6, SDL 16/17, ROR 22/24, UOI 2/2
+- Survivants :
+  - l.160 ROR `< -> <=`
+  - l.207 SDL `raise -> pass`
+  - l.31 CRP `1 -> 2`
+  - l.39 ROR `is -> is not`
+  - l.203 CRP `204 -> 205`
+  - l.57 CRP `1 -> 2`
+  - l.57 CRP `100 -> 101`
+  - l.58 CRP `500 -> 501`
+  - l.65 CRP `1 -> 2`
+  - l.154 CRP `3600 -> 3601`
+  - l.207 CRP `404 -> 405`

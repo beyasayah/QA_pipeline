@@ -114,7 +114,7 @@ def mutation_step() -> dict | None:
     if run([PY, "scripts/run_mutation.py"]):
         print("Mutation testing en échec : étape ignorée dans le rapport")
         return None
-    m = json.loads((REPORTS / "mutation.json").read_text())
+    m = json.loads((REPORTS / "mutation.json").read_text(encoding="utf-8"))
     m["score"] = round(100 * m["killed"] / max(m["killed"] + m["survived"], 1), 1)
     return m
 

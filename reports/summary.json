@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-09T21:21:43",
+  "date": "2026-12-13T16:13:53",
   "testcases": {
     "total": 62,
     "requirements": 23,
@@ -16,6 +16,7 @@
       ]
     },
     "models": [
+      "groq:openai/gpt-oss-120b",
       "groq:qwen/qwen3.8-27b"
     ]
   },
@@ -94,11 +95,790 @@
     }
   ],
   "mutation": {
+    "tool": "scripts/run_mutation.py (AST)",
+    "target": "sut/app/main.py",
     "killed": 72,
     "survived": 11,
     "other": 0,
-    "score": 86.7,
-    "tool": "scripts/run_mutation.py (AST)"
+    "by_operator": {
+      "CRP": {
+        "killed": 26,
+        "total": 34
+      },
+      "LCR": {
+        "killed": 6,
+        "total": 6
+      },
+      "SDL": {
+        "killed": 16,
+        "total": 17
+      },
+      "ROR": {
+        "killed": 22,
+        "total": 24
+      },
+      "UOI": {
+        "killed": 2,
+        "total": 2
+      }
+    },
+    "survivors": [
+      {
+        "id": 21,
+        "operator": "ROR",
+        "line": 160,
+        "change": "< -> <=",
+        "status": "survived",
+        "killed_by": ""
+      },
+      {
+        "id": 28,
+        "operator": "SDL",
+        "line": 207,
+        "change": "raise -> pass",
+        "status": "survived",
+        "killed_by": ""
+      },
+      {
+        "id": 32,
+        "operator": "CRP",
+        "line": 31,
+        "change": "1 -> 2",
+        "status": "survived",
+        "killed_by": ""
+      },
+      {
+        "id": 33,
+        "operator": "ROR",
+        "line": 39,
+        "change": "is -> is not",
+        "status": "survived",
+        "killed_by": ""
+      },
+      {
+        "id": 46,
+        "operator": "CRP",
+        "line": 203,
+        "change": "204 -> 205",
+        "status": "survived",
+        "killed_by": ""
+      },
+      {
+        "id": 50,
+        "operator": "CRP",
+        "line": 57,
+        "change": "1 -> 2",
+        "status": "survived",
+        "killed_by": ""
+      },
+      {
+        "id": 51,
+        "operator": "CRP",
+        "line": 57,
+        "change": "100 -> 101",
+        "status": "survived",
+        "killed_by": ""
+      },
+      {
+        "id": 53,
+        "operator": "CRP",
+        "line": 58,
+        "change": "500 -> 501",
+        "status": "survived",
+        "killed_by": ""
+      },
+      {
+        "id": 54,
+        "operator": "CRP",
+        "line": 65,
+        "change": "1 -> 2",
+        "status": "survived",
+        "killed_by": ""
+      },
+      {
+        "id": 66,
+        "operator": "CRP",
+        "line": 154,
+        "change": "3600 -> 3601",
+        "status": "survived",
+        "killed_by": ""
+      },
+      {
+        "id": 74,
+        "operator": "CRP",
+        "line": 207,
+        "change": "404 -> 405",
+        "status": "survived",
+        "killed_by": ""
+      }
+    ],
+    "mutants": [
+      {
+        "id": 1,
+        "operator": "CRP",
+        "line": 24,
+        "change": "4 -> 5",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_014.py::test_req014_tc039_reservation_4h01min_refusee"
+      },
+      {
+        "id": 2,
+        "operator": "CRP",
+        "line": 25,
+        "change": "3 -> 4",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_020.py::test_req020_tc053_refus_de_la_4e_reservation"
+      },
+      {
+        "id": 3,
+        "operator": "LCR",
+        "line": 70,
+        "change": "or -> and",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_006.py::test_req006_tc016_identifiant_inconnu"
+      },
+      {
+        "id": 4,
+        "operator": "SDL",
+        "line": 71,
+        "change": "raise -> pass",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_006.py::test_req006_tc015_sans_en_tete"
+      },
+      {
+        "id": 5,
+        "operator": "SDL",
+        "line": 102,
+        "change": "raise -> pass",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_003.py::test_req003_tc007_creation_utilisateur_email_existant"
+      },
+      {
+        "id": 6,
+        "operator": "ROR",
+        "line": 115,
+        "change": "not in -> in",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_005.py::test_req005_tc013_consultation_utilisateur_existant"
+      },
+      {
+        "id": 7,
+        "operator": "SDL",
+        "line": 116,
+        "change": "raise -> pass",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_005.py::test_req005_tc014_consultation_utilisateur_inconnu"
+      },
+      {
+        "id": 8,
+        "operator": "ROR",
+        "line": 122,
+        "change": "!= -> ==",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_006.py::test_req006_tc017_authentification_valide"
+      },
+      {
+        "id": 9,
+        "operator": "SDL",
+        "line": 123,
+        "change": "raise -> pass",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_007.py::test_req007_tc019_creation_salle_utilisateur_simple"
+      },
+      {
+        "id": 10,
+        "operator": "SDL",
+        "line": 125,
+        "change": "raise -> pass",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_009.py::test_req009_tc025_creation_salle_nom_casse_different"
+      },
+      {
+        "id": 11,
+        "operator": "ROR",
+        "line": 138,
+        "change": "not in -> in",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_010.py::test_req010_tc028_consultation_salle_existante"
+      },
+      {
+        "id": 12,
+        "operator": "SDL",
+        "line": 139,
+        "change": "raise -> pass",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_010.py::test_req010_tc029_consultation_salle_inexistante"
+      },
+      {
+        "id": 13,
+        "operator": "ROR",
+        "line": 146,
+        "change": "is -> is not",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_011.py::test_req011_tc030_creation_valide"
+      },
+      {
+        "id": 14,
+        "operator": "SDL",
+        "line": 147,
+        "change": "raise -> pass",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_012.py::test_req012_tc034_creation_salle_inexistante"
+      },
+      {
+        "id": 15,
+        "operator": "ROR",
+        "line": 150,
+        "change": "<= -> <",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_013.py::test_req013_tc036_fin_egale_au_debut"
+      },
+      {
+        "id": 16,
+        "operator": "SDL",
+        "line": 151,
+        "change": "raise -> pass",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_013.py::test_req013_tc036_fin_egale_au_debut"
+      },
+      {
+        "id": 17,
+        "operator": "ROR",
+        "line": 154,
+        "change": "> -> >=",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_014.py::test_req014_tc038_reservation_4h_exactes"
+      },
+      {
+        "id": 18,
+        "operator": "SDL",
+        "line": 155,
+        "change": "raise -> pass",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_014.py::test_req014_tc039_reservation_4h01min_refusee"
+      },
+      {
+        "id": 19,
+        "operator": "LCR",
+        "line": 157,
+        "change": "and -> or",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_011.py::test_req011_tc030_creation_valide"
+      },
+      {
+        "id": 20,
+        "operator": "SDL",
+        "line": 158,
+        "change": "raise -> pass",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_019.py::test_req019_tc051_reservation_avec_nombre_de_participants_depasseant_la_capacite"
+      },
+      {
+        "id": 21,
+        "operator": "ROR",
+        "line": 160,
+        "change": "< -> <=",
+        "status": "survived",
+        "killed_by": ""
+      },
+      {
+        "id": 22,
+        "operator": "SDL",
+        "line": 161,
+        "change": "raise -> pass",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_015.py::test_req015_tc040_debut_dans_le_passe"
+      },
+      {
+        "id": 23,
+        "operator": "ROR",
+        "line": 175,
+        "change": ">= -> >",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_020.py::test_req020_tc053_refus_de_la_4e_reservation"
+      },
+      {
+        "id": 24,
+        "operator": "SDL",
+        "line": 176,
+        "change": "raise -> pass",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_020.py::test_req020_tc053_refus_de_la_4e_reservation"
+      },
+      {
+        "id": 25,
+        "operator": "ROR",
+        "line": 198,
+        "change": "not in -> in",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_021.py::test_req021_tc055_annulation_par_le_proprietaire"
+      },
+      {
+        "id": 26,
+        "operator": "SDL",
+        "line": 199,
+        "change": "raise -> pass",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_021.py::test_req021_tc055_annulation_par_le_proprietaire"
+      },
+      {
+        "id": 27,
+        "operator": "ROR",
+        "line": 206,
+        "change": "is -> is not",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_021.py::test_req021_tc055_annulation_par_le_proprietaire"
+      },
+      {
+        "id": 28,
+        "operator": "SDL",
+        "line": 207,
+        "change": "raise -> pass",
+        "status": "survived",
+        "killed_by": ""
+      },
+      {
+        "id": 29,
+        "operator": "LCR",
+        "line": 208,
+        "change": "or -> and",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_021.py::test_req021_tc055_annulation_par_le_proprietaire"
+      },
+      {
+        "id": 30,
+        "operator": "UOI",
+        "line": 209,
+        "change": "suppression de not",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_021.py::test_req021_tc055_annulation_par_le_proprietaire"
+      },
+      {
+        "id": 31,
+        "operator": "SDL",
+        "line": 210,
+        "change": "raise -> pass",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_021.py::test_req021_tc057_annulation_interdite_a_un_tiers"
+      },
+      {
+        "id": 32,
+        "operator": "CRP",
+        "line": 31,
+        "change": "1 -> 2",
+        "status": "survived",
+        "killed_by": ""
+      },
+      {
+        "id": 33,
+        "operator": "ROR",
+        "line": 39,
+        "change": "is -> is not",
+        "status": "survived",
+        "killed_by": ""
+      },
+      {
+        "id": 34,
+        "operator": "LCR",
+        "line": 51,
+        "change": "and -> or",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_001.py::test_req001_tc001_creation_utilisateur_role_par_defaut"
+      },
+      {
+        "id": 35,
+        "operator": "SDL",
+        "line": 52,
+        "change": "raise -> pass",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_002.py::test_req002_tc004_creation_email_sans_extension"
+      },
+      {
+        "id": 36,
+        "operator": "ROR",
+        "line": 70,
+        "change": "is -> is not",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_006.py::test_req006_tc017_authentification_valide"
+      },
+      {
+        "id": 37,
+        "operator": "ROR",
+        "line": 70,
+        "change": "not in -> in",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_006.py::test_req006_tc016_identifiant_inconnu"
+      },
+      {
+        "id": 38,
+        "operator": "CRP",
+        "line": 99,
+        "change": "201 -> 202",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_001.py::test_req001_tc001_creation_utilisateur_role_par_defaut"
+      },
+      {
+        "id": 39,
+        "operator": "CRP",
+        "line": 120,
+        "change": "201 -> 202",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_006.py::test_req006_tc017_authentification_valide"
+      },
+      {
+        "id": 40,
+        "operator": "ROR",
+        "line": 157,
+        "change": "> -> >=",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_019.py::test_req019_tc050_reservation_avec_nombre_de_participants_egal_a_la_capacite"
+      },
+      {
+        "id": 41,
+        "operator": "ROR",
+        "line": 164,
+        "change": "!= -> ==",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_016.py::test_req016_tc042_chevauchement_partiel"
+      },
+      {
+        "id": 42,
+        "operator": "SDL",
+        "line": 172,
+        "change": "raise -> pass",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_016.py::test_req016_tc042_chevauchement_partiel"
+      },
+      {
+        "id": 43,
+        "operator": "CRP",
+        "line": 143,
+        "change": "201 -> 202",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_011.py::test_req011_tc030_creation_valide"
+      },
+      {
+        "id": 44,
+        "operator": "ROR",
+        "line": 208,
+        "change": "== -> !=",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_021.py::test_req021_tc056_annulation_par_un_admin"
+      },
+      {
+        "id": 45,
+        "operator": "ROR",
+        "line": 208,
+        "change": "== -> !=",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_021.py::test_req021_tc055_annulation_par_le_proprietaire"
+      },
+      {
+        "id": 46,
+        "operator": "CRP",
+        "line": 203,
+        "change": "204 -> 205",
+        "status": "survived",
+        "killed_by": ""
+      },
+      {
+        "id": 47,
+        "operator": "CRP",
+        "line": 44,
+        "change": "1 -> 2",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_004.py::test_req004_tc009_nom_un_caractere"
+      },
+      {
+        "id": 48,
+        "operator": "CRP",
+        "line": 44,
+        "change": "100 -> 101",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_004.py::test_req004_tc012_nom_cent_un_caracteres"
+      },
+      {
+        "id": 49,
+        "operator": "UOI",
+        "line": 51,
+        "change": "suppression de not",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_001.py::test_req001_tc001_creation_utilisateur_role_par_defaut"
+      },
+      {
+        "id": 50,
+        "operator": "CRP",
+        "line": 57,
+        "change": "1 -> 2",
+        "status": "survived",
+        "killed_by": ""
+      },
+      {
+        "id": 51,
+        "operator": "CRP",
+        "line": 57,
+        "change": "100 -> 101",
+        "status": "survived",
+        "killed_by": ""
+      },
+      {
+        "id": 52,
+        "operator": "CRP",
+        "line": 58,
+        "change": "1 -> 2",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_008.py::test_req008_tc020_cree_salle_capacite_minimale"
+      },
+      {
+        "id": 53,
+        "operator": "CRP",
+        "line": 58,
+        "change": "500 -> 501",
+        "status": "survived",
+        "killed_by": ""
+      },
+      {
+        "id": 54,
+        "operator": "CRP",
+        "line": 65,
+        "change": "1 -> 2",
+        "status": "survived",
+        "killed_by": ""
+      },
+      {
+        "id": 55,
+        "operator": "CRP",
+        "line": 65,
+        "change": "1 -> 2",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_011.py::test_req011_tc031_un_participant"
+      },
+      {
+        "id": 56,
+        "operator": "CRP",
+        "line": 71,
+        "change": "401 -> 402",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_006.py::test_req006_tc015_sans_en_tete"
+      },
+      {
+        "id": 57,
+        "operator": "ROR",
+        "line": 101,
+        "change": "== -> !=",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_003.py::test_req003_tc007_creation_utilisateur_email_existant"
+      },
+      {
+        "id": 58,
+        "operator": "CRP",
+        "line": 102,
+        "change": "409 -> 410",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_003.py::test_req003_tc007_creation_utilisateur_email_existant"
+      },
+      {
+        "id": 59,
+        "operator": "CRP",
+        "line": 116,
+        "change": "404 -> 405",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_005.py::test_req005_tc014_consultation_utilisateur_inconnu"
+      },
+      {
+        "id": 60,
+        "operator": "CRP",
+        "line": 123,
+        "change": "403 -> 404",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_007.py::test_req007_tc019_creation_salle_utilisateur_simple"
+      },
+      {
+        "id": 61,
+        "operator": "ROR",
+        "line": 124,
+        "change": "== -> !=",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_009.py::test_req009_tc024_creation_deux_salles_noms_distincts"
+      },
+      {
+        "id": 62,
+        "operator": "CRP",
+        "line": 125,
+        "change": "409 -> 410",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_009.py::test_req009_tc025_creation_salle_nom_casse_different"
+      },
+      {
+        "id": 63,
+        "operator": "CRP",
+        "line": 139,
+        "change": "404 -> 405",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_010.py::test_req010_tc029_consultation_salle_inexistante"
+      },
+      {
+        "id": 64,
+        "operator": "CRP",
+        "line": 147,
+        "change": "404 -> 405",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_012.py::test_req012_tc034_creation_salle_inexistante"
+      },
+      {
+        "id": 65,
+        "operator": "CRP",
+        "line": 151,
+        "change": "422 -> 423",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_013.py::test_req013_tc036_fin_egale_au_debut"
+      },
+      {
+        "id": 66,
+        "operator": "CRP",
+        "line": 154,
+        "change": "3600 -> 3601",
+        "status": "survived",
+        "killed_by": ""
+      },
+      {
+        "id": 67,
+        "operator": "CRP",
+        "line": 155,
+        "change": "422 -> 423",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_014.py::test_req014_tc039_reservation_4h01min_refusee"
+      },
+      {
+        "id": 68,
+        "operator": "CRP",
+        "line": 158,
+        "change": "422 -> 423",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_019.py::test_req019_tc051_reservation_avec_nombre_de_participants_depasseant_la_capacite"
+      },
+      {
+        "id": 69,
+        "operator": "CRP",
+        "line": 161,
+        "change": "422 -> 423",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_015.py::test_req015_tc040_debut_dans_le_passe"
+      },
+      {
+        "id": 70,
+        "operator": "LCR",
+        "line": 170,
+        "change": "and -> or",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_016.py::test_req016_tc044_creneau_contigu"
+      },
+      {
+        "id": 71,
+        "operator": "CRP",
+        "line": 176,
+        "change": "409 -> 410",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_020.py::test_req020_tc053_refus_de_la_4e_reservation"
+      },
+      {
+        "id": 72,
+        "operator": "LCR",
+        "line": 193,
+        "change": "or -> and",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_023.py::test_req023_tc061_filtrage_reservations_par_salle_existante"
+      },
+      {
+        "id": 73,
+        "operator": "CRP",
+        "line": 199,
+        "change": "404 -> 405",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_021.py::test_req021_tc055_annulation_par_le_proprietaire"
+      },
+      {
+        "id": 74,
+        "operator": "CRP",
+        "line": 207,
+        "change": "404 -> 405",
+        "status": "survived",
+        "killed_by": ""
+      },
+      {
+        "id": 75,
+        "operator": "CRP",
+        "line": 210,
+        "change": "403 -> 404",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_021.py::test_req021_tc057_annulation_interdite_a_un_tiers"
+      },
+      {
+        "id": 76,
+        "operator": "CRP",
+        "line": 212,
+        "change": "204 -> 205",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_021.py::test_req021_tc055_annulation_par_le_proprietaire"
+      },
+      {
+        "id": 77,
+        "operator": "ROR",
+        "line": 170,
+        "change": "< -> <=",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_017.py::test_req017_tc046_contigu_avant"
+      },
+      {
+        "id": 78,
+        "operator": "ROR",
+        "line": 170,
+        "change": "< -> <=",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_016.py::test_req016_tc044_creneau_contigu"
+      },
+      {
+        "id": 79,
+        "operator": "CRP",
+        "line": 172,
+        "change": "409 -> 410",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_016.py::test_req016_tc042_chevauchement_partiel"
+      },
+      {
+        "id": 80,
+        "operator": "CRP",
+        "line": 175,
+        "change": "1 -> 2",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_020.py::test_req020_tc052_creation_de_la_3e_reservation_autorisee"
+      },
+      {
+        "id": 81,
+        "operator": "ROR",
+        "line": 193,
+        "change": "is -> is not",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_023.py::test_req023_tc061_filtrage_reservations_par_salle_existante"
+      },
+      {
+        "id": 82,
+        "operator": "ROR",
+        "line": 193,
+        "change": "== -> !=",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_023.py::test_req023_tc061_filtrage_reservations_par_salle_existante"
+      },
+      {
+        "id": 83,
+        "operator": "ROR",
+        "line": 175,
+        "change": "== -> !=",
+        "status": "killed",
+        "killed_by": "tests/generated/api/test_req_020.py::test_req020_tc053_refus_de_la_4e_reservation"
+      }
+    ],
+    "score": 86.7
   },
-  "kiwi": null
+  "kiwi": true
 }

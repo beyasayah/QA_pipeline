@@ -36,7 +36,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TARGET = ROOT / "sut" / "app" / "main.py"
 SKIP_FUNCS = {"bug", "reset", "index"}
-TIMEOUT = 120
+TIMEOUT = 60      # secondes ; la suite complète en prend 2 à 5
 
 SWAP = {ast.Lt: ast.LtE, ast.LtE: ast.Lt, ast.Gt: ast.GtE, ast.GtE: ast.Gt,
         ast.Eq: ast.NotEq, ast.NotEq: ast.Eq, ast.In: ast.NotIn, ast.NotIn: ast.In,
@@ -122,10 +122,14 @@ def run_tests(workdir: Path) -> tuple[str, str]:
     env.pop("SUT_BUGS", None)
     cmd = [sys.executable, "-m", "pytest", "tests/generated", "-x", "-q",
            "-p", "no:cacheprovider", "-p", "no:randomly"]
-    try:
-        p = subprocess.run(cmd, cwd=workdir, env=env, capture_output=True, text=True,
-                           encoding="utf-8", errors="replace", timeout=TIMEOUT)
-    except subprocess.TimeoutExpired:
+    for _ in range(2):      # un délai dépassé peut venir du PC et non du mutant : on rejoue une fois
+        try:
+            p = subprocess.run(cmd, cwd=workdir, env=env, capture_output=True, text=True,
+                               encoding="utf-8", errors="replace", timeout=TIMEOUT)
+            break
+        except subprocess.TimeoutExpired:
+            pass
+    else:
         return "killed", "timeout"
     if p.returncode == 0:
         return "survived", ""

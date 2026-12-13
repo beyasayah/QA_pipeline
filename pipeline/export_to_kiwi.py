@@ -29,7 +29,8 @@ status = first(rpc.TestCaseStatus.filter({}), "statut de cas de test")
 def body(tc: dict) -> str:
     pre = "\n".join(f"- {p}" for p in tc["preconditions"]) or "- aucune"
     steps = "\n".join(f"{i}. {s}" for i, s in enumerate(tc["steps"], 1))
-    return (f"**Exigence** : {tc['req_id']}  \n**Type** : {tc['type']}\n\n"
+    covers = f"  \n**Critère couvert** : {tc['covers']}" if tc.get("covers") else ""
+    return (f"**Exigence** : {tc['req_id']}  \n**Type** : {tc['type']}{covers}\n\n"
             f"**Préconditions**\n{pre}\n\n**Étapes**\n{steps}\n\n"
             f"**Résultat attendu**\n{tc['expected']}")
 

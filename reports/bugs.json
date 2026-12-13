@@ -1,0 +1,8 @@
+{
+  "email_validation": true,
+  "overlap_boundary": true,
+  "max_duration": true,
+  "quota": true,
+  "delete_authz": true,
+  "capacity": true
+}

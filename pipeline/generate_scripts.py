@@ -32,9 +32,13 @@ def ask(prompt: str) -> str:
     return llm.ask([{"role": "user", "content": prompt}])
 
 
+TEMPLATE = (ROOT / "prompts" / "02_generate_api_tests.md").read_text(encoding="utf-8")
+
+
 def fingerprint(tcs: list[dict]) -> str:
-    """Empreinte des cas de test d'une exigence : si elle change, le script est régénéré."""
-    return hashlib.sha256(json.dumps(tcs, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
+    """Empreinte des cas de test d'une exigence et du prompt 2 : si l'un change, le script est régénéré."""
+    data = json.dumps(tcs, sort_keys=True, ensure_ascii=False) + TEMPLATE
+    return hashlib.sha256(data.encode()).hexdigest()[:16]
 
 
 def generate(req_id: str, tcs: list[dict], template: str, openapi: str, path: Path) -> dict:
@@ -78,7 +82,7 @@ def main():
     ont changé, ou si elle est nommée : python pipeline/generate_scripts.py REQ-003 REQ-015
     """
     reqs, by_req, context = repair_tests.load_inputs()   # exigences, cas par exigence, contexte
-    template = (ROOT / "prompts" / "02_generate_api_tests.md").read_text(encoding="utf-8")
+    template = TEMPLATE
     openapi = llm.compact_openapi(app.openapi())
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -93,6 +97,7 @@ def main():
         PROGRESS.parent.mkdir(exist_ok=True)
         PROGRESS.write_text(json.dumps(progress, indent=2, ensure_ascii=False), encoding="utf-8")
 
+    stopped = False
     try:
         for req_id, tcs in sorted(by_req.items()):
             path = OUT_DIR / f"test_{req_id.lower().replace('-', '_')}.py"
@@ -115,6 +120,7 @@ def main():
     except llm.RateLimited as e:
         print(f"\nArrêt : {e}")
         print("Relancez la même commande pour reprendre (progression dans reports/scripts_progress.json).")
+        stopped = True
 
     # métriques sur l'ensemble des exigences traitées jusqu'ici
     done = [progress[r] for r in sorted(progress) if "repair" in progress[r]]
@@ -128,6 +134,8 @@ def main():
              "rate_final": round(final / max(total, 1), 3)}
     repairs = [e["repair"] for e in done if e["repair"]]
     print(json.dumps(repair_tests.write_reports(repairs, rates), indent=2, ensure_ascii=False))
+    if stopped:
+        sys.exit(75)   # quota épuisé : run_all.py s'arrête et propose de relancer
 
 
 if __name__ == "__main__":

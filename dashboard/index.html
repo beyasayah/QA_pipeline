@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard QA</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e7e9ee);--mute:light-dark(#565d6b,#9aa1b0);--rule:light-dark(#dde1e8,#2a303a);--soft:light-dark(#f3f6fa,#161b23);--blue:light-dark(#0b4f8a,#6fb0f0);--btn:#0b4f8a;--red:light-dark(#c1121f,#ff7b84);--amber:light-dark(#8a5a00,#f2c14e);--tint:light-dark(#e3edf7,#132538)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1280px;margin:0 auto;padding-inline:max(3vw,16px)}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px;padding-block:12px}
+h1{font-size:20px;margin:0 auto 0 0}
+header a{color:var(--ink);text-decoration:none;font-size:15px;padding:4px 0}
+header a:hover{color:var(--blue);text-decoration:underline}
+section{padding-block:30px;border-bottom:1px solid var(--rule)}
+h2{font-size:24px;line-height:1.2;margin:0 0 4px}
+h3{font-size:17px;margin:0 0 8px}
+.sub{color:var(--mute);margin:0 0 18px;max-width:75ch}
+.row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+button,.btn{font:600 15px "Segoe UI",system-ui,sans-serif;min-height:44px;padding:9px 18px;border:1px solid var(--mute);border-radius:5px;background:var(--bg);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button:hover:not(:disabled),.btn:hover{background:var(--soft)}
+button.primary{background:var(--btn);border-color:var(--btn);color:#fff}
+button.primary:hover:not(:disabled){background:#0d62ab}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+label{display:inline-flex;gap:8px;align-items:center;min-height:32px;cursor:pointer}
+input[type=radio],input[type=checkbox]{width:18px;height:18px;accent-color:var(--btn)}
+input[type=search]{width:100%;max-width:420px;font:inherit;min-height:44px;padding:8px 12px;border:1px solid var(--mute);border-radius:5px;background:var(--bg);color:var(--ink);margin-bottom:12px}
+fieldset{border:0;padding:0;margin:0 0 14px;display:flex;flex-wrap:wrap;gap:6px 24px}
+legend{float:left;font-weight:600;padding:4px 0;margin-right:24px}
+.msg{margin:12px 0 0;padding:10px 14px;background:var(--soft);border-radius:5px}
+.msg:empty{display:none}
+.ok{color:var(--blue)}.ko{color:var(--red)}.warn{color:var(--amber)}.mute{color:var(--mute)}
+.run{display:grid;grid-template-columns:270px minmax(0,1fr);gap:24px;margin-top:20px}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{position:relative;padding:0 0 20px 34px;color:var(--mute);line-height:1.3}
+.steps li::before{content:"";position:absolute;left:2px;top:1px;width:18px;height:18px;border-radius:50%;border:3px solid var(--rule);background:var(--bg);z-index:1}
+.steps li:not(:last-child)::after{content:"";position:absolute;left:10px;top:14px;bottom:-4px;width:3px;background:var(--rule)}
+.steps li small{display:block;font-size:13px}
+.steps .done,.steps .now{color:var(--ink)}
+.steps .done::before{background:var(--blue);border-color:var(--blue)}
+.steps .done:not(:last-child)::after{background:var(--blue)}
+.steps .now{font-weight:600}
+.steps .now::before{border-color:var(--blue);animation:p 1.2s infinite}
+.steps .bad::before{background:var(--red);border-color:var(--red)}
+@keyframes p{50%{box-shadow:0 0 0 6px var(--tint)}}
+@media(prefers-reduced-motion:reduce){.steps .now::before{animation:none}}
+.console{background:#0d1117;color:#d6dbe4;border-radius:6px;overflow:hidden;display:flex;flex-direction:column}
+.console div{display:flex;justify-content:space-between;gap:12px;padding:9px 14px;border-bottom:1px solid #2a3240;font:13px Consolas,monospace;color:#a3acbb}
+#log{margin:0;padding:12px 14px;height:390px;overflow:auto;font:13px/1.55 Consolas,"Cascadia Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+#log .h{color:#7cc0ff;font-weight:700}#log .k{color:#ff8b93}#log .g{color:#6fd99a}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-block:1px solid var(--rule)}
+.kpis div{padding:16px 14px;border-left:1px solid var(--rule)}
+.kpis div:first-child{border-left:0;padding-left:0}
+.kpis span{display:block;font-size:14px;color:var(--mute)}
+.kpis b{display:block;font-size:30px;line-height:1.25;white-space:nowrap;color:var(--blue)}
+.kpis b.none{color:var(--mute);font-size:20px;line-height:38px}
+.kpis small{font-size:13px;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:36px;align-items:start}
+.two.even{grid-template-columns:repeat(2,minmax(0,1fr))}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);padding:6px 10px 6px 0;border-bottom:1px solid var(--mute)}
+td{padding:9px 10px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+.nw{white-space:nowrap}
+a{color:var(--blue)}
+code,pre{font-family:Consolas,"Cascadia Mono",monospace}
+code{font-size:.92em;overflow-wrap:anywhere}
+.md h3{font-size:19px;margin:20px 0 6px}.md h4{font-size:16px;margin:18px 0 4px}.md ul{margin:4px 0 10px;padding-left:20px}
+details{border-bottom:1px solid var(--rule)}
+summary{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:12px;padding:11px 4px;cursor:pointer;min-height:44px}
+summary:hover{background:var(--soft)}
+details[open]>summary{background:var(--tint)}
+.in{padding:14px 4px 22px}
+.in pre{background:var(--soft);padding:14px;border-radius:5px;overflow:auto;max-height:420px;font-size:13px;line-height:1.5;margin:8px 0 0}
+dialog{max-width:520px;border:1px solid var(--mute);border-radius:8px;padding:24px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0009}
+@media(max-width:900px){.run,.two,.two.even{grid-template-columns:minmax(0,1fr)}.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}.steps li{padding-bottom:12px}.steps li::after{display:none}.kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.kpis div{padding:12px 10px 12px 0;border-left:0}#log{height:320px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Dashboard QA</h1><a href="#pipeline">Pipeline</a><a href="#resultats">Résultats</a><a href="#ci">CI</a><a href="#rapport">Rapport</a><a href="#exigences">Exigences</a></div></header>
+<main class="wrap">
+
+<section id="pipeline">
+  <h2>Pipeline</h2>
+  <p class="sub">Lance le vrai pipeline sur ce PC et affiche sa sortie en direct.</p>
+  <form id="form">
+    <fieldset><legend>Mode</legend>
+      <label><input type="radio" name="mode" value="check" checked> Vérification, sans LLM (comme la CI)</label>
+      <label><input type="radio" name="mode" value="full"> Complet, avec génération par LLM</label>
+    </fieldset>
+    <fieldset><legend>Options</legend>
+      <label><input type="checkbox" id="mutation" checked> Mutation testing</label>
+      <label><input type="checkbox" id="kiwi"> Export Kiwi TCMS (Kiwi doit être démarré)</label>
+    </fieldset>
+    <div class="row"><button class="primary" id="go">Lancer le pipeline</button><button type="button" id="stop" disabled>Arrêter</button><span id="status" role="status"></span></div>
+  </form>
+  <div class="run">
+    <ol class="steps" id="steps"></ol>
+    <div class="console"><div><span id="cmd">Console</span><span id="clock"></span></div><pre id="log" tabindex="0" aria-label="Sortie du pipeline">La sortie du pipeline s'affichera ici.</pre></div>
+  </div>
+</section>
+
+<section id="resultats">
+  <h2>Résultats</h2>
+  <p class="sub" id="when"></p>
+  <div class="kpis" id="kpis"></div>
+</section>
+
+<section id="ci">
+  <h2>Intégration continue</h2>
+  <p class="sub" id="ciInfo">Chargement…</p>
+  <div class="row"><button class="primary" id="ciGo" hidden>Lancer la CI</button><a class="btn" id="ciLink" target="_blank" rel="noopener" hidden>Ouvrir GitHub Actions</a><button id="ciRefresh">Actualiser</button></div>
+  <p class="msg" id="ciMsg" role="status"></p>
+  <div class="two" style="margin-top:20px">
+    <div><h3>Derniers runs</h3><div class="scroll"><table><thead><tr><th>Résultat</th><th>Workflow</th><th>Commit</th><th>Date</th><th>Durée</th></tr></thead><tbody id="runs"></tbody></table></div></div>
+    <div><h3>Étapes du dernier run « ci »</h3><div class="scroll"><table><tbody id="ciSteps"></tbody></table></div></div>
+  </div>
+</section>
+
+<section id="rapport">
+  <h2>Rapport</h2>
+  <p class="sub">Contenu de <code>reports/summary.md</code>, écrit par le pipeline à la fin de chaque passage complet.</p>
+  <div class="two even">
+    <div class="md" id="report"></div>
+    <div>
+      <h3>Mutants survivants</h3><p class="sub">Erreurs introduites dans le code que les tests n'ont pas vues.</p>
+      <div class="scroll"><table><thead><tr><th>Ligne</th><th>Modification</th></tr></thead><tbody id="survivors"></tbody></table></div>
+      <h3 style="margin-top:28px">Corrections de l'agent</h3><div id="repairs"></div>
+    </div>
+  </div>
+</section>
+
+<section id="exigences">
+  <h2>Exigences</h2>
+  <p class="sub">De l'exigence au résultat : ses cas de test et le script généré.</p>
+  <input type="search" id="q" placeholder="Filtrer : quota, 422, REQ-017" aria-label="Filtrer les exigences">
+  <div id="reqs"></div>
+</section>
+</main>
+
+<dialog id="confirm"><h3>Lancer la génération par LLM ?</h3>
+  <p>Ce mode appelle le LLM et consomme du quota. Il <b>réécrit les cas de test et les scripts</b> des exigences dont le texte ou le prompt a changé. Si le prompt 1 a été modifié, toutes les exigences sont concernées.</p>
+  <p>Les chiffres du rapport peuvent changer. Commitez d'abord vos tests pour pouvoir revenir en arrière.</p>
+  <div class="row"><button id="yes" class="primary">Lancer avec le LLM</button><button id="no">Annuler</button></div>
+</dialog>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fr = n => String(n).replace(".", ",");
+const dur = s => s == null ? "" : s < 60 ? `${Math.round(s)} s` : `${Math.floor(s/60)} min ${String(Math.round(s%60)).padStart(2,"0")} s`;
+const date = s => s ? new Date(s).toLocaleString("fr-FR", {dateStyle:"medium", timeStyle:"short"}) : "";
+const api = async (path, body) => {
+  const r = await fetch(path, body === undefined ? {} : {method:"POST", headers:{"Content-Type":"application/json","X-Dashboard":"1"}, body:JSON.stringify(body)});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof d.detail === "string" ? d.detail : `Erreur ${r.status}`);
+  return d;
+};
+
+/* ---------- pipeline ---------- */
+const STEPS = [["1","Cas de test","exigences → LLM"],["2","Scripts et correction","LLM, puis agent"],["3","Tests","application saine, couverture"],["4","Bugs injectés","6 passages"],["5","Mutation testing","le plus long"],["6","Export Kiwi","outil de gestion"],["rapport","Rapport","summary.md"]];
+const LABEL = {idle:["",""],running:["En cours","ok"],success:["Terminé : tous les tests passent","ok"],failed:["Échec : voir la console","ko"],stopped:["Arrêté. Le rapport affiché est celui du passage précédent.","warn"],quota:["Quota LLM épuisé : relancez plus tard, le travail fait est conservé","warn"]};
+let runId = 0, next = 0, last = null;
+const chosen = () => ({generate: document.querySelector("[name=mode]:checked").value === "full", mutation: $("mutation").checked, kiwi: $("kiwi").checked});
+const paint = s => {
+  const on = s.status === "running", o = s.status === "idle" ? chosen() : s.options;
+  $("go").disabled = on; $("stop").disabled = !on;
+  document.querySelectorAll("#form input").forEach(i => i.disabled = on);
+  const [text, cls] = LABEL[s.status];
+  $("status").textContent = text; $("status").className = cls;
+  $("cmd").textContent = s.command || "Console"; $("clock").textContent = s.run_id ? dur(s.elapsed) : "";
+  $("steps").innerHTML = STEPS.map(([k, name, sub]) => {
+    const skipped = (k < "3" && !o.generate) || (k === "5" && !o.mutation) || (k === "6" && !o.kiwi);
+    const here = s.stage === k, seen = s.seen.includes(k);
+    const c = here && on ? "now" : here && s.status !== "success" ? "bad" : seen ? "done" : "";
+    return `<li class="${c}"${here && on ? ' aria-current="step"' : ""}>${name}<small>${skipped && !seen ? "non inclus" : sub}</small></li>`;
+  }).join("");
+};
+const addLines = lines => {
+  const log = $("log"), stick = log.scrollHeight - log.scrollTop - log.clientHeight < 40, f = document.createDocumentFragment();
+  for (const l of lines) {
+    const e = document.createElement("span");
+    e.textContent = l + "\n";
+    if (/^=+$|^\d\. |^Rapport :/.test(l)) e.className = "h";
+    else if (/SURVIVANT|NON détecté|FAILED|Error|Traceback|Échec/.test(l)) e.className = "k";
+    else if (/\bpassed\b|: détecté|score :/.test(l)) e.className = "g";
+    f.append(e);
+  }
+  log.append(f);
+  while (log.childElementCount > 5000) log.firstElementChild.remove();
+  if (stick) log.scrollTop = log.scrollHeight;
+};
+const poll = async () => {
+  let wait = 3000;
+  try {
+    const d = await api(`/api/logs?after=${next}&run_id=${runId}`), s = d.state;
+    if (s.run_id !== runId) { runId = s.run_id; $("log").textContent = ""; }
+    if (d.lines.length) addLines(d.lines);
+    next = d.next;
+    if (last === "running" && s.status !== "running") loadResults();
+    last = s.status; paint(s);
+    if (s.status === "running") wait = 800;
+  } catch { $("status").textContent = "Serveur du dashboard arrêté : relancez python dashboard/app.py"; $("status").className = "ko"; }
+  timer = setTimeout(poll, wait);
+};
+let timer;
+const pollNow = () => { clearTimeout(timer); poll(); };
+const launch = async () => {
+  try { await api("/api/run", chosen()); pollNow(); }
+  catch (e) { $("status").textContent = e.message; $("status").className = "ko"; }
+};
+$("form").onsubmit = e => { e.preventDefault(); chosen().generate ? $("confirm").showModal() : launch(); };
+$("form").onchange = () => { if (last === "idle") paint({status:"idle", seen:[], options:{}, run_id:0}); };
+$("yes").onclick = () => { $("confirm").close(); launch(); };
+$("no").onclick = () => $("confirm").close();
+$("stop").onclick = async () => { $("stop").disabled = true; await api("/api/stop", {}).catch(() => {}); pollNow(); };
+
+/* ---------- résultats et rapport ---------- */
+const inline = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+const markdown = text => {
+  let out = "", list = false, rows = [];
+  const flush = () => {
+    if (list) { out += "</ul>"; list = false; }
+    if (rows.length) { const [h, ...b] = rows; out += `<div class="scroll"><table><thead><tr>${h.map(c => `<th>${inline(c)}</th>`).join("")}</tr></thead><tbody>${b.map(r => `<tr>${r.map(c => `<td>${inline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; rows = []; }
+  };
+  for (const l of text.split(/\r?\n/)) {
+    let m;
+    if (/^\|[\s:|-]+\|$/.test(l)) continue;
+    if (l.startsWith("|")) { if (list) flush(); rows.push(l.slice(1, l.lastIndexOf("|")).split("|").map(c => c.trim())); continue; }
+    if (m = l.match(/^\s*- (.*)/)) { if (rows.length) flush(); if (!list) { out += "<ul>"; list = true; } out += `<li>${inline(m[1])}</li>`; continue; }
+    flush();
+    if (m = l.match(/^(#+) (.*)/)) out += m[1].length === 1 ? `<h3>${inline(m[2])}</h3>` : `<h4>${inline(m[2])}</h4>`;
+    else if (l.trim()) out += `<p>${inline(l)}</p>`;
+  }
+  flush(); return out;
+};
+let reqs = [];
+const STATUS = {passed:["réussi","ok"],failed:["en échec","ko"],skipped:["ignoré","warn"],unknown:["non exécuté","mute"]};
+const renderReqs = () => {
+  const f = $("q").value.trim().toLowerCase();
+  const open = new Set([...document.querySelectorAll("#reqs details[open]")].map(d => d.dataset.id));
+  $("reqs").innerHTML = reqs.filter(r => !f || JSON.stringify({...r, script:""}).toLowerCase().includes(f)).map(r => {
+    const ok = r.cases.filter(c => c.status === "passed").length, n = r.cases.length;
+    return `<details data-id="${esc(r.id)}"${open.has(r.id) ? " open" : ""}><summary><code>${esc(r.id)}</code><span>${esc(r.title)}</span><span class="nw ${n && ok === n ? "ok" : "ko"}">${ok}/${n} réussis</span></summary><div class="in">
+      <p><b>Acceptation :</b> ${esc(r.acceptance)}${r.bug ? ` <span class="mute">Bug injectable : <code>${esc(r.bug)}</code></span>` : ""}</p>
+      <div class="scroll"><table><thead><tr><th>Cas</th><th>Titre</th><th>Type</th><th>Attendu</th><th>Résultat</th></tr></thead><tbody>${r.cases.map(c => `<tr><td class="nw">${esc(c.id)}</td><td>${esc(c.title)}</td><td>${esc(c.type === "negatif" ? "négatif" : c.type)}</td><td>${esc(c.expected)}</td><td class="nw ${STATUS[c.status][1]}">${STATUS[c.status][0]}</td></tr>`).join("")}</tbody></table></div>
+      <pre>${esc(r.script || "Script absent")}</pre></div></details>`;
+  }).join("") || '<p class="mute">Aucune exigence ne correspond.</p>';
+};
+const loadResults = async () => {
+  let d;
+  try { d = await api("/api/results"); } catch { $("when").textContent = "Résultats illisibles pour le moment."; return; }
+  const s = d.summary, t = s.tests, b = s.bugs, m = s.mutation, sc = s.scripts || {};
+  $("when").textContent = s.date ? `Dernier rapport local : ${date(s.date)}` : "Aucun rapport : lancez le pipeline.";
+  const kpi = (name, value, sub, bad) => `<div><span>${name}</span><b class="${value == null ? "none" : bad ? "ko" : ""}">${value == null ? "non lancé" : esc(value)}</b><small>${esc(sub)}</small></div>`;
+  $("kpis").innerHTML =
+    kpi("Tests réussis", t && `${t.passed}/${t.total}`, "application saine", t && t.passed < t.total) +
+    kpi("Couverture du code", t && `${fr(t.coverage)} %`, "lignes exécutées") +
+    kpi("Bugs détectés", b && `${b.filter(x => x.detected).length}/${b.length}`, "bugs injectés", b && b.some(x => !x.detected)) +
+    kpi("Score de mutation", m && `${fr(m.score)} %`, m ? `${m.killed} tués, ${m.survived} survivants` : "") +
+    kpi("Agent de correction", sc.tests_total ? `${sc.tests_pass_before_repair} → ${sc.tests_pass_after_repair}` : null, `tests valides sur ${sc.tests_total ?? 0}`);
+  $("report").innerHTML = d.report ? markdown(d.report) : "<p>Pas encore de rapport.</p>";
+  $("survivors").innerHTML = d.survivors.slice().sort((a, b) => a.line - b.line).map(x => `<tr><td>${esc(x.line)}</td><td><code>${esc(x.change)}</code></td></tr>`).join("") || `<tr><td colspan="2" class="mute">${m ? "Aucun survivant" : "Mutation testing non lancé"}</td></tr>`;
+  $("repairs").innerHTML = d.repairs.map(r => `<p><b>${esc(r.req_id)}</b> : ${esc(r.pass_before)}/${esc(r.tests)} → ${esc(r.pass_after)}/${esc(r.tests)} réussis</p><ul>${r.rounds.flatMap(x => x.diagnostics || []).map(x => `<li>${esc(x.explication)} <span class="mute">(${x.verdict === "script" ? "erreur du script" : "erreur du cas de test"})</span></li>`).join("")}</ul>`).join("") || '<p class="mute">Aucune correction nécessaire.</p>';
+  reqs = d.requirements; renderReqs();
+};
+$("q").oninput = renderReqs;
+
+/* ---------- CI ---------- */
+const CONC = {success:["réussi","ok"],failure:["échec","ko"],cancelled:["annulé","warn"],skipped:["ignoré","mute"],timed_out:["délai dépassé","ko"]};
+const outcome = x => x.status !== "completed" ? ["en cours","warn"] : CONC[x.conclusion] || [x.conclusion || "terminé","mute"];
+const loadCI = async refresh => {
+  let d;
+  try { d = await api(`/api/ci${refresh ? "?refresh=true" : ""}`); } catch { return; }
+  if (d.repo) {
+    const local = [d.uncommitted && `${d.uncommitted} fichier(s) non commité(s)`, d.unpushed && `${d.unpushed} commit(s) non poussé(s)`].filter(Boolean).join(" et ");
+    $("ciInfo").textContent = `${d.repo}, branche ${d.branch}. ` + (local ? `La CI teste seulement le code poussé : ${local} sur ce PC.` : "Tout le code local est poussé.");
+    $("ciLink").href = d.actions_url; $("ciLink").hidden = false; $("ciGo").hidden = !d.can_trigger;
+    $("ciLink").textContent = d.can_trigger ? "Ouvrir GitHub Actions" : "Lancer la CI sur GitHub";
+  } else $("ciInfo").textContent = "";
+  $("ciMsg").textContent = d.error || "";
+  $("runs").innerHTML = d.runs.map(r => { const [t, c] = outcome(r); return `<tr><td class="nw ${c}"><b>${esc(t)}</b></td><td><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.workflow)}</a><br><small class="mute">${esc(r.title)}</small></td><td><code>${esc(r.commit)}</code><br><small class="mute">${esc(r.branch)}</small></td><td>${esc(date(r.created))}</td><td class="nw">${esc(dur(r.duration))}</td></tr>`; }).join("") || '<tr><td colspan="5" class="mute">Aucun run.</td></tr>';
+  $("ciSteps").innerHTML = d.steps.map(s => { const [t, c] = outcome(s); return `<tr><td>${esc(s.name)}</td><td class="nw ${c}">${esc(t)}</td><td class="nw mute">${esc(dur(s.duration))}</td></tr>`; }).join("") || '<tr><td class="mute">Aucune étape à afficher.</td></tr>';
+};
+$("ciRefresh").onclick = () => loadCI(true);
+$("ciGo").onclick = async () => {
+  $("ciGo").disabled = true;
+  try { const d = await api("/api/ci/run", {}); $("ciMsg").textContent = `CI demandée sur ${d.branch}. Le run apparaîtra dans quelques secondes.`; setTimeout(() => loadCI(true), 6000); }
+  catch (e) { $("ciMsg").textContent = e.message; }
+  $("ciGo").disabled = false;
+};
+
+poll(); loadResults(); loadCI();
+setInterval(() => { if (!document.hidden) loadCI(); }, 60000);
+}
+</script>
+</body>
+</html>

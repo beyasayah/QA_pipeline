@@ -2,3 +2,12 @@
 
 # secrets
 .env
+
+# fichiers générés à chaque exécution
+__pycache__/
+.pytest_cache/
+.coverage
+mutants/
+reports/junit.xml
+reports/coverage.json
+tests/testcases.partial.json
